@@ -40,5 +40,18 @@ export function rangeText(from: string, to: string): string {
  * 주말은 이름이 이미 「1월 둘째 주말」이라 그대로 둔다(「주말 연휴」는 없는 말이다). 공휴일 이름은 「주말」로 끝나지 않는다.
  */
 export function breakLabel(title: string): string {
-  return title.endsWith("주말") ? title : `${title} 연휴`;
+  return isWeekendTitle(title) ? title : `${title} 연휴`;
+}
+
+/** 이름이 「1월 둘째 주말」 같은 주말인가 — 저장한 일정에는 이름만 남아서 이름으로 가린다 */
+export function isWeekendTitle(title: string): boolean {
+  return title.endsWith("주말");
+}
+
+/**
+ * 영업시간 안내 — 카카오 장소 정보에는 영업시간이 없어서 가기 전에 확인하게 한 번 알린다.
+ * 연휴에는 쉬는 가게가 많다고 까닭을 대고, 평범한 주말에는 없는 까닭을 대지 않는다.
+ */
+export function openHoursNotice(weekend: boolean): string {
+  return weekend ? "가기 전에 영업시간을 꼭 확인해 주세요." : "연휴엔 쉬는 가게가 많아요. 가기 전에 영업시간을 꼭 확인해 주세요.";
 }

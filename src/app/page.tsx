@@ -72,6 +72,8 @@ async function Breaks({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
   return (
     <>
+      {/* 첫 화면 버튼과 앱 바로가기가 #next 로 온다 — 보여 줄 연휴가 없어도(내년 공휴일 발표 전) 갈 자리는 둔다 */}
+      {!view.next && <div id="next" className="scroll-mt-4" />}
       {view.next && (
         <NextBreak
           item={view.next}

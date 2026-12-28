@@ -13,9 +13,12 @@ export function DestinationCard({
   destination,
   rank,
   planHref,
+  weekend = false,
 }: {
   destination: DestinationView;
   rank: number;
+  /** 평범한 주말이면 「연휴 내내」 대신 「주말 내내」라고 적는다 */
+  weekend?: boolean;
   /** 이 지역 일정 페이지 */
   planHref: string;
 }) {
@@ -52,7 +55,7 @@ export function DestinationCard({
         <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
           <ul className="space-y-3">
             {festivals.slice(0, VISIBLE).map((f) => (
-              <FestivalRow key={f.id} festival={f} />
+              <FestivalRow weekend={weekend} key={f.id} festival={f} />
             ))}
           </ul>
           {more > 0 && <p className="mt-3 text-sm text-muted">축제 {more}개 더 있어요</p>}
@@ -65,7 +68,7 @@ export function DestinationCard({
   );
 }
 
-function FestivalRow({ festival }: { festival: FestivalView }) {
+function FestivalRow({ festival, weekend }: { festival: FestivalView; weekend: boolean }) {
   return (
     <li className="flex gap-3">
       <span aria-hidden className="mt-1.5 size-2.5 shrink-0 self-start rounded-full bg-coral ring-1 ring-ink/20" />
@@ -77,7 +80,7 @@ function FestivalRow({ festival }: { festival: FestivalView }) {
             <CalendarIcon className="size-4 shrink-0" />
             {festival.dateLabel}
           </span>
-          {festival.wholeBreak && <span className="rounded-full border border-ink/15 bg-mint px-2 py-px text-[12px] font-bold">연휴 내내</span>}
+          {festival.wholeBreak && <span className="rounded-full border border-ink/15 bg-mint px-2 py-px text-[12px] font-bold">{weekend ? "주말 내내" : "연휴 내내"}</span>}
         </p>
       </div>
     </li>

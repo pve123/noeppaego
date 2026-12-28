@@ -62,3 +62,22 @@ describe("findLongBreak 의 주말", () => {
     expect(await findLongBreak({ start: d("2027-01-01"), today }, repository)).toMatchObject({ kind: "holiday", title: "신정" });
   });
 });
+
+describe("findLongBreaks 의 다음 연휴", () => {
+  it("올해 남은 연휴가 없으면 내년 첫 연휴를 준다 — 12월 말의 신정 연휴", async () => {
+    const view = await findLongBreaks({ today: d("2026-12-28") }, repository);
+
+    expect(view.year).toBe(2026);
+    expect(view.next).toMatchObject({ key: "2027-01-01", title: "신정", status: { kind: "upcoming", daysLeft: 4 } });
+  });
+
+  it("내년을 골라 보고 있을 때는 그 해의 연휴만 본다", async () => {
+    const view = await findLongBreaks({ today: d("2027-06-01"), year: 2028 }, repository);
+    expect(view.next).toBeUndefined();
+  });
+
+  it("내년 공휴일이 아직 없으면 다음 연휴도 없다", async () => {
+    const view = await findLongBreaks({ today: d("2027-06-01") }, repository);
+    expect(view.next).toBeUndefined();
+  });
+});

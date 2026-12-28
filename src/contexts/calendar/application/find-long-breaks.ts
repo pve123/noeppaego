@@ -76,6 +76,7 @@ type LongBreaksView = {
   notPublished: boolean;
   holidayCount: number;
   freeBreakCount: number;
+  /** 가장 가까운 연휴 — 올해 남은 연휴가 없으면 내년 첫 연휴 */
   next?: LongBreakView;
   breaks: LongBreakView[];
   /** 이번 주말과 다음 주말 — 연휴에 이미 들어 있는 주말은 뺀다. 고른 해와 상관없이 오늘 기준이다 */
@@ -102,11 +103,23 @@ export async function findLongBreaks(
     notPublished: calendar.isEmpty,
     holidayCount: calendar.holidayCount,
     freeBreakCount: breaks.filter((b) => b.base.leaveCount === 0).length,
-    next: breaks.find((b) => b.status.kind !== "past"),
+    next: breaks.find((b) => b.status.kind !== "past") ?? (year === query.today.year ? await firstBreakOfNextYear(query.today, repository) : undefined),
     breaks,
     weekends: await weekendViews(query.today, repository),
     leavePlan: query.leave === undefined || calendar.isEmpty ? undefined : leavePlanView(planned, calendar, query.today, query.leave),
   };
+}
+
+/**
+ * 올해 남은 연휴가 없을 때의 다음 연휴 — 내년 첫 연휴.
+ * 신정 연휴는 내년 달력에 속해서, 12월 말에는 올해 목록에 남은 연휴가 없어도 며칠 뒤에 연휴가 있다.
+ * 내년 공휴일이 아직 발표되지 않았으면 없다.
+ */
+async function firstBreakOfNextYear(today: CalendarDate, repository: HolidayCalendarRepository): Promise<LongBreakView | undefined> {
+  const calendar = await repository.findByYear(today.year + 1);
+  return planLongBreaks(calendar)
+    .map((b) => toView(b, calendar, today))
+    .find((b) => b.status.kind !== "past");
 }
 
 /** 앞으로 올 연휴만 — 이미 시작했거나 지난 연휴는 연차를 더 붙일 수 없다 */

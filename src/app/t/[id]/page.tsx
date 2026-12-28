@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CalendarDate } from "@/contexts/calendar";
 import { aiSummariesOn, daySummariesOf, findSavedItinerary, planSavedItinerary, type SavedItineraryView } from "@/contexts/itinerary";
 import { currentUserId } from "@/shared/auth/session";
-import { rangeText, breakLabel } from "@/shared/kernel/korean";
+import { rangeText, breakLabel, isWeekendTitle, openHoursNotice } from "@/shared/kernel/korean";
 import { toggleFavoriteAction } from "../../actions";
 import { DaySummary, DaySummarySkeleton, ItineraryDay } from "../../_components/itinerary-day";
 import { ItineraryMap } from "../../_components/itinerary-map";
@@ -139,7 +139,7 @@ async function Shared({ params }: Pick<PageProps<"/t/[id]">, "params">) {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-8">
           {/* 카카오 장소 정보에는 영업시간이 없다 — 연휴엔 쉬는 곳이 많아 가기 전에 확인하게 한 번 알린다 */}
-          <Notice>연휴엔 쉬는 가게가 많아요. 가기 전에 영업시간을 꼭 확인해 주세요.</Notice>
+          <Notice>{openHoursNotice(isWeekendTitle(view.breakTitle))}</Notice>
         </div>
         <div className="space-y-12">
           {plan.days.map((day, i) => (
