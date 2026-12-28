@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { CalendarDate, findLongBreaks } from "@/contexts/calendar";
 import { PublicDataError } from "@/shared/public-data/public-data";
@@ -14,6 +15,30 @@ import { YearTabs } from "./_components/year-tabs";
 import { EMPTY_BOX } from "./_components/empty-box";
 
 const SUMMARY_TAG = "inline-flex items-center gap-1.5 rounded-lg bg-ink/5 px-2.5 py-1 font-bold sm:gap-2 sm:px-3 sm:py-1.5";
+
+/**
+ * 연차 계획 링크(?leave=)를 메신저에 붙이면 미리보기 제목이 그 계획을 말하게 한다.
+ * 숫자만 주소에서 읽는다 — 며칠 쉬는지는 여는 날에 따라 달라져서 제목에 넣지 않는다.
+ */
+export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
+  const leave = leaveOf((await searchParams).leave);
+  if (leave === undefined) return {};
+  const title = `남은 연차 ${leave}개로 가장 길게 쉬기`;
+  const description = "어느 연휴에 연차를 몇 개 쓰면 가장 오래 쉬는지 짜 드려요.";
+  return {
+    title: `${title} | 뇌빼고`,
+    description,
+    // openGraph 는 통째로 바뀐다 — 레이아웃의 이미지와 사이트 이름을 다시 적는다
+    openGraph: {
+      title,
+      description,
+      siteName: "뇌빼고",
+      locale: "ko_KR",
+      type: "website",
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "언제 떠나면 가장 길게 쉴까?" }],
+    },
+  };
+}
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (

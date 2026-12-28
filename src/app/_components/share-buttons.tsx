@@ -6,7 +6,7 @@ import { CopyLinkButton } from "./copy-link-button";
 import { googleCalendarUrl, type CalendarTrip } from "./google-calendar";
 
 /** 지도와 같은 카카오 JavaScript 키 — 카카오 개발자 콘솔 「플랫폼 > Web」에 사이트 도메인이 등록돼 있어야 보내진다 */
-const APP_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
+export const KAKAO_APP_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
 const SDK_URL = "https://t1.kakaocdn.net/kakao_js_sdk/2.8.3/kakao.min.js";
 const SDK_INTEGRITY = "sha384-oroumrnFVE0xtgqyDZJARgERibXg2C28380uaUZz2kHDS5CR7tu20eGiOU6GkTpy";
 
@@ -18,7 +18,7 @@ type KakaoShareSdk = {
 
 let sdk: Promise<KakaoShareSdk> | undefined;
 
-function loadShareSdk(): Promise<KakaoShareSdk> {
+export function loadShareSdk(): Promise<KakaoShareSdk> {
   sdk ??= new Promise<KakaoShareSdk>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = SDK_URL;
@@ -26,8 +26,8 @@ function loadShareSdk(): Promise<KakaoShareSdk> {
     script.crossOrigin = "anonymous";
     script.onload = () => {
       const kakao = (window as unknown as { Kakao?: KakaoShareSdk }).Kakao;
-      if (!kakao || !APP_KEY) return reject(new Error("카카오 SDK 없음"));
-      if (!kakao.isInitialized()) kakao.init(APP_KEY);
+      if (!kakao || !KAKAO_APP_KEY) return reject(new Error("카카오 SDK 없음"));
+      if (!kakao.isInitialized()) kakao.init(KAKAO_APP_KEY);
       resolve(kakao);
     };
     script.onerror = () => reject(new Error("카카오 SDK 를 불러오지 못함"));
@@ -40,7 +40,7 @@ function loadShareSdk(): Promise<KakaoShareSdk> {
 }
 
 /** 휴대폰 공유 창(navigator.share)이 있는가 — 서버와 첫 그림에서는 없다고 보고, 붙은 뒤 다시 본다 */
-const useCanShare = () =>
+export const useCanShare = () =>
   useSyncExternalStore(
     () => () => {},
     () => typeof navigator.share === "function",
@@ -99,7 +99,7 @@ export function ShareButtons({
 
   return (
     <div className={BAND_ROW}>
-      {APP_KEY && !kakaoFailed && (
+      {KAKAO_APP_KEY && !kakaoFailed && (
         <button type="button" onClick={sendKakao} className={`${BAND_BUTTON} col-span-2 bg-[#fee500] text-[#191919]`}>
           카톡 보내기
         </button>
