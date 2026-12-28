@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CalendarDate, findLongBreak, type LongBreakView } from "@/contexts/calendar";
 import { aiSummariesOn, daySummariesOf, planItinerary, type ItineraryView } from "@/contexts/itinerary";
-import { rangeText } from "@/shared/kernel/korean";
+import { rangeText, breakLabel } from "@/shared/kernel/korean";
 import { PublicDataError } from "@/shared/public-data/public-data";
 import { currentUser } from "@/shared/auth/session";
 import { SaveBar, SaveCard } from "../../../_components/save-cta";
@@ -116,7 +116,7 @@ async function Itinerary({ params, searchParams }: PageProps<"/breaks/[start]/[r
     <>
       <Steps current={3} hrefs={["/#breaks", `/breaks/${start}`]} />
       <PageBand
-        eyebrow={`${longBreak.title} 연휴`}
+        eyebrow={breakLabel(longBreak.title)}
         title={`${plan.regionName} ${plan.lengthLabel}`}
         sub={
           <>

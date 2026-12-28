@@ -20,6 +20,7 @@ import { Steps } from "../../_components/steps";
 import { EMPTY_BOX } from "../../_components/empty-box";
 import { BrainMascot } from "../../_components/brain-mascot";
 import { BUTTON_MD, PRIMARY } from "../../_components/button-styles";
+import { breakLabel } from "@/shared/kernel/korean";
 
 export const metadata: Metadata = {
   title: "갈 곳 고르기 | 뇌빼고",
@@ -75,7 +76,7 @@ async function BreakDetail({ params, searchParams }: PageProps<"/breaks/[start]"
   return (
     <>
       <PageBand
-        eyebrow={`${item.title} 연휴 ${base.length}일`}
+        eyebrow={`${breakLabel(item.title)} ${base.length}일`}
         title="어디로 갈까요?"
         sub={
           <>

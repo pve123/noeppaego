@@ -17,6 +17,7 @@ const seollal: LongBreakView = {
   key: "2027-02-06",
   month: 2,
   title: "설날",
+  kind: "holiday",
   status: { kind: "upcoming", daysLeft: 86 },
   base: option("2027-02-06", "2027-02-09", 4),
   extensions: [option("2027-02-06", "2027-02-14", 9, ["2027.02.10(수)", "2027.02.11(목)", "2027.02.12(금)"])],

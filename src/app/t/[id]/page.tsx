@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CalendarDate } from "@/contexts/calendar";
 import { aiSummariesOn, daySummariesOf, findSavedItinerary, planSavedItinerary, type SavedItineraryView } from "@/contexts/itinerary";
 import { currentUserId } from "@/shared/auth/session";
-import { rangeText } from "@/shared/kernel/korean";
+import { rangeText, breakLabel } from "@/shared/kernel/korean";
 import { toggleFavoriteAction } from "../../actions";
 import { DaySummary, DaySummarySkeleton, ItineraryDay } from "../../_components/itinerary-day";
 import { ItineraryMap } from "../../_components/itinerary-map";
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/t/[id]">): Promis
 /** 미리보기·카톡 카드에 같이 쓰는 제목과 설명 — 저장한 제목만 쓴다(장소는 열 때 다시 짜므로 여기서는 짜지 않는다) */
 function shareTextOf(view: SavedItineraryView): { title: string; description: string } {
   return {
-    title: `${view.breakTitle} 연휴 ${view.regionName} ${view.lengthLabel}`,
+    title: `${breakLabel(view.breakTitle)} ${view.regionName} ${view.lengthLabel}`,
     description: `${rangeText(view.startLabel, view.endLabel)} 일정이에요. 갈 곳과 맛집을 날마다 정리했어요.`,
   };
 }
@@ -85,7 +85,7 @@ async function Shared({ params }: Pick<PageProps<"/t/[id]">, "params">) {
   return (
     <>
       <PageBand
-        eyebrow={`${view.breakTitle} 연휴`}
+        eyebrow={breakLabel(view.breakTitle)}
         title={`${plan.regionName} ${plan.lengthLabel}`}
         sub={
           <>

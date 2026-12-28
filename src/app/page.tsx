@@ -9,6 +9,7 @@ import { HolidaySubscribe } from "./_components/holiday-subscribe";
 import { LeavePlan, leaveOf } from "./_components/leave-plan";
 import { RevealSuspense } from "./_components/reveal";
 import { NextBreak } from "./_components/next-break";
+import { WeekendTrips } from "./_components/weekend-trips";
 import { SiteFooter, SiteHeader, SiteNotice } from "./_components/site-header";
 import { SourceError } from "./_components/source-error";
 import { YearTabs } from "./_components/year-tabs";
@@ -77,6 +78,8 @@ async function Breaks({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           upcomingLabel={view.year === today.year ? "다음 연휴까지" : `${view.year}년 첫 연휴까지`}
         />
       )}
+
+      <WeekendTrips weekends={view.weekends} />
 
       <section id="breaks" aria-labelledby="all-breaks" className="mx-auto max-w-6xl scroll-mt-4 px-4 py-16 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
