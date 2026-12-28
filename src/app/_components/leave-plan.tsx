@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { LeavePlanView } from "@/contexts/calendar";
 import { DayStrip } from "./day-strip";
-import { periodText } from "./leave-text";
+import { LeaveShare } from "./leave-share";
+import { leaveShareText, periodText } from "./leave-text";
 import { CHIP } from "./button-styles";
 
 /** 처음 고르는 남은 연차 — 많이들 남기는 수 */
@@ -65,6 +66,8 @@ export function LeavePlan({ year, plan }: { year: number; plan?: LeavePlanView }
                   <span className="block text-[15px] font-bold text-muted">연차 {plan.leave - plan.used}개는 다른 날에 쓰세요.</span>
                 )}
               </p>
+              {/* 결과를 본 바로 그 자리에서 보낸다 — 받은 사람은 같은 주소로 들어와 자기 연차 수로 바꿔 본다 */}
+              <LeaveShare {...leaveShareText(year, plan)} path={hrefOf(year, plan.leave)} />
               {/* 알고 싶은 건 「어디에 연차를 쓰나」 — 연차 쓰는 연휴만 카드로, 연차 없이 쉬는 연휴는 한 줄로 */}
               <ol className="mt-4 space-y-3">
                 {plan.picks.filter((pick) => pick.option.leaveCount > 0).map((pick) => (

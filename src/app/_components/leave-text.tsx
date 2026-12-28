@@ -1,4 +1,4 @@
-import type { BreakOptionView } from "@/contexts/calendar";
+import type { BreakOptionView, LeavePlanView } from "@/contexts/calendar";
 import { joinWithAnd, rangeText } from "@/shared/kernel/korean";
 import { CalendarIcon } from "./icons";
 
@@ -44,4 +44,16 @@ export function LeaveLine({ option, className = "" }: { option: BreakOptionView;
       <span>{joinWithAnd(option.leaveLabels.map(withoutYear))}</span>
     </p>
   );
+}
+
+/**
+ * 연차 계획을 보낼 때 쓰는 제목과 설명 — 화면의 결과 문장과 같은 말로.
+ * 「연차 6개로 연휴 47일 쉬어요」, 연차를 하나도 안 쓰면 「연차 없이 연휴 30일 쉬어요」.
+ */
+export function leaveShareText(year: number, plan: Pick<LeavePlanView, "leave" | "used" | "totalDays">): { title: string; description: string } {
+  const how = plan.used > 0 ? `연차 ${plan.used}개로` : "연차 없이";
+  return {
+    title: `${how} 연휴 ${plan.totalDays}일 쉬어요`,
+    description: `${year}년 남은 연차 ${plan.leave}개를 어느 연휴에 쓰면 가장 길게 쉬는지 짜 봤어요.`,
+  };
 }
