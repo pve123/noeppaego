@@ -260,6 +260,8 @@ flowchart LR
 
 ### 5.6 그 밖
 
+방문 통계는 `app/_components/web-analytics.tsx` 가 Vercel Web Analytics 로 보낸다. 브라우저가 직접 보내고 주소의 조건과 조각은 `beforeSend` 에서 뗀다. 2027년 1월 4일 전에는 스크립트를 넣지 않는다.
+
 구글 캘린더와 네이버 지도와 티맵과 카카오맵 길찾기는 API 를 부르지 않고 링크만 만든다. 공유 미리보기 이미지 `t/[id]/opengraph-image.tsx` 는 Google Fonts 에서 Jua 글꼴을 쓰는 글자만 받는다. 4초 안에 못 받으면 `public/og.png` 기본 이미지를 대신 보낸다.
 
 길찾기 링크는 `app/_components/navigation.ts` 가 만든다. 안드로이드는 intent 주소라서 앱이 없으면 웹 길찾기로 넘어간다. 아이폰은 앱 주소를 열어 보고 1.5초 뒤에도 화면이 그대로면 웹 길찾기를 연다. PC 는 웹 길찾기를 바로 열고, 마지막으로 고른 앱은 브라우저 저장소에 기억한다.
