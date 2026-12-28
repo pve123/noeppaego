@@ -43,7 +43,7 @@ export default function BreakPage({ params, searchParams }: PageProps<"/breaks/[
         <RevealSuspense
           fallback={
             <>
-              <BandSkeleton steps={["연휴를 확인하는 중"]} />
+              <BandSkeleton steps={["날짜를 확인하는 중"]} />
               <DestinationsSkeleton />
             </>
           }
@@ -97,13 +97,14 @@ async function BreakDetail({ params, searchParams }: PageProps<"/breaks/[start]"
           end={base.endIso}
           originId={typeof from === "string" ? from : undefined}
           reach={reachPreferenceOf(reach)}
+          weekend={item.kind === "weekend"}
         />
       </RevealSuspense>
     </>
   );
 }
 
-async function Destinations({ start, end, originId, reach }: { start: string; end: string; originId?: string; reach?: ReachPreference }) {
+async function Destinations({ start, end, originId, reach, weekend }: { start: string; end: string; originId?: string; reach?: ReachPreference; weekend: boolean }) {
   let view;
   try {
     view = await findDestinations({ start, end, originId, reach });
@@ -137,7 +138,7 @@ async function Destinations({ start, end, originId, reach }: { start: string; en
           <ol className="mt-4 grid gap-5 md:grid-cols-2">
             {view.destinations.map((d, i) => (
               <li key={d.code} className="min-w-0">
-                <DestinationCard destination={d} rank={i + 1} planHref={`/breaks/${start}/${d.code}`} />
+                <DestinationCard destination={d} rank={i + 1} planHref={`/breaks/${start}/${d.code}`} weekend={weekend} />
               </li>
             ))}
           </ol>
