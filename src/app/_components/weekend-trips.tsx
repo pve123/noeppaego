@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { RememberedLink } from "./remembered-link";
 import type { LongBreakView } from "@/contexts/calendar";
 import { periodText } from "./leave-text";
 
@@ -20,7 +20,8 @@ export function WeekendTrips({ weekends }: { weekends: LongBreakView[] }) {
         {weekends.map((weekend) => (
           <li key={weekend.key} className="min-w-0">
             {/* 주마다 주소가 새로 생긴다 — 검색 로봇이 따라가 축제 조회를 늘리지 않게 nofollow */}
-            <Link
+            <RememberedLink
+              remember="origin"
               href={`/breaks/${weekend.key}`}
               rel="nofollow"
               className="group flex h-full items-center justify-between gap-4 rounded-3xl border border-ink/10 bg-surface px-5 py-4 shadow-pop transition-transform hover:-translate-y-1 focus-visible:-translate-y-1"
@@ -32,7 +33,7 @@ export function WeekendTrips({ weekends }: { weekends: LongBreakView[] }) {
               <span className="shrink-0 font-display text-lg">
                 갈 곳 보기 <span aria-hidden>→</span>
               </span>
-            </Link>
+            </RememberedLink>
           </li>
         ))}
       </ul>

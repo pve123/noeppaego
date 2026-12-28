@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { LeavePlanView } from "@/contexts/calendar";
 import { DayStrip } from "./day-strip";
 import { LeaveShare } from "./leave-share";
+import { RememberedLink } from "./remembered-link";
 import { leaveShareText, periodText } from "./leave-text";
 import { CHIP } from "./button-styles";
 
@@ -72,7 +73,8 @@ export function LeavePlan({ year, plan }: { year: number; plan?: LeavePlanView }
               <ol className="mt-4 space-y-3">
                 {plan.picks.filter((pick) => pick.option.leaveCount > 0).map((pick) => (
                   <li key={pick.key}>
-                    <Link
+                    <RememberedLink
+                      remember="origin"
                       href={`/breaks/${pick.key}`}
                       className="block rounded-2xl border border-ink/10 px-4 py-3 transition-colors hover:bg-cream"
                     >
@@ -85,7 +87,7 @@ export function LeavePlan({ year, plan }: { year: number; plan?: LeavePlanView }
                       </p>
                       <p className="mt-0.5 text-[13px] text-muted">{periodText(pick.option)}</p>
                       <DayStrip days={pick.option.days} size="sm" />
-                    </Link>
+                    </RememberedLink>
                   </li>
                 ))}
               </ol>

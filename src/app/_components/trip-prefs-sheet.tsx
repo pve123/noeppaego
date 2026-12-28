@@ -17,6 +17,7 @@ import {
   type Option,
 } from "./trip-prefs";
 import { BUTTON_MD, PRIMARY } from "./button-styles";
+import { rememberPrefs } from "./remembered";
 
 /**
  * 여행 취향 카드 + 시트 — 카드는 고른 취향을 칩으로 보여 주고, 누르면 시트가 열린다(휴대폰은 아래에서, 넓은 화면은 가운데).
@@ -47,6 +48,8 @@ export function TripPrefsSheet({ base, prefs, hasPicks }: { base: string; prefs:
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const query = new URLSearchParams(prefsEntries(read()));
+    // 다음 여행 일정도 같은 취향으로 짜게 기억한다 — 다 풀고 적용하면 잊는다
+    rememberPrefs(query.toString());
     dialog.current?.close();
     startTransition(() => router.push(query.size > 0 ? `${base}?${query}` : base, { scroll: false }));
   };
@@ -101,7 +104,7 @@ export function TripPrefsSheet({ base, prefs, hasPicks }: { base: string; prefs:
             )}
           </button>
           {chosen && !pending && (
-            <Link href={base} scroll={false} className="text-[15px] font-bold underline underline-offset-4">
+            <Link href={base} scroll={false} onClick={() => rememberPrefs("")} className="text-[15px] font-bold underline underline-offset-4">
               취향 지우기
             </Link>
           )}

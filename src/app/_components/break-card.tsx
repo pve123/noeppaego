@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { RememberedLink } from "./remembered-link";
 import type { BreakStatus, LongBreakView } from "@/contexts/calendar";
 import { DayStrip } from "./day-strip";
 import { LeaveLine, PeriodLine } from "./leave-text";
@@ -12,7 +12,7 @@ export function BreakCard({ item }: { item: LongBreakView }) {
   const longest = item.extensions.at(-1);
 
   return (
-    <Link href={`/breaks/${item.key}`} className="group block h-full rounded-3xl outline-offset-4">
+    <RememberedLink remember="origin" href={`/breaks/${item.key}`} className="group block h-full rounded-3xl outline-offset-4">
       <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-ink/10 bg-surface shadow-pop transition-transform group-hover:-translate-y-1 group-focus-visible:-translate-y-1">
         <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-3.5">
           <div className="min-w-0">
@@ -37,7 +37,7 @@ export function BreakCard({ item }: { item: LongBreakView }) {
           </p>
         </div>
       </article>
-    </Link>
+    </RememberedLink>
   );
 }
 
