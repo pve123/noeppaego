@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { RememberedLink } from "./remembered-link";
 import type { LongBreakView } from "@/contexts/calendar";
 import { DayLegend, DayStrip } from "./day-strip";
 import { periodText } from "./leave-text";
@@ -32,13 +32,14 @@ export function NextBreak({ item, upcomingLabel = "다음 연휴까지" }: { ite
           <DayLegend days={base.days} tone="dark" />
         </div>
         {status.kind !== "past" && (
-          <Link
+          <RememberedLink
+            remember="origin"
             href={`/breaks/${item.key}`}
             className={`mt-2 ${BUTTON_LG} ${PRIMARY}`}
           >
             갈 곳 찾기
             <span aria-hidden>→</span>
-          </Link>
+          </RememberedLink>
         )}
       </div>
     </section>

@@ -297,4 +297,6 @@ Postgres 테이블은 `src/shared/db/schema.ts` 에 있는 세 개다.
 | `saved_itineraries` | 연휴와 지역과 바꾼 칸, 그리고 `snapshot` 의 연휴 끝날과 취향과 제목. |
 | `favorites` | 사용자와 저장 일정의 찜 관계 |
 
+브라우저 저장소(localStorage)에는 마지막 출발 도시 `ht_origin` 과 여행 취향 `ht_prefs`, 길찾기 앱 `nav-app`, 설치 안내 기록 `ht_install` 을 둔다. 서버로 보내지 않고 `app/_components/remembered-link.tsx` 가 다음에 여는 주소에 `?from=` 과 취향 값을 미리 붙인다.
+
 위치는 저장하지 않는다. 「내 위치로」를 누르면 좌표를 소수 둘째 자리, 곧 약 1km 단위로 줄여 주소 `?from=here:위도,경도` 에만 남긴다. 로그인 세션은 `AUTH_SECRET` 으로 서명한 쿠키에 둔다.

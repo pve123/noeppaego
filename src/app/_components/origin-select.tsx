@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CrosshairIcon, PinIcon } from "./icons";
+import { rememberOrigin } from "./remembered";
 import { Sheet } from "./sheet";
 
 /**
@@ -41,6 +42,8 @@ export function OriginSelect({
   const pick = (originId: string) => {
     setOpen(false);
     buttonRef.current?.focus();
+    // 도시를 고르면 다음 연휴와 주말에도 그 도시에서 출발하게 기억한다(내 위치의 좌표는 기억하지 않는다)
+    rememberOrigin(originId);
     if (originId === selected) return;
     startTransition(() => router.push(`${basePath}?from=${originId}${query}`, { scroll: false }));
   };
