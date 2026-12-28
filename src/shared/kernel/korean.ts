@@ -34,3 +34,11 @@ export function joinWithAnd(words: readonly string[]): string {
 export function rangeText(from: string, to: string): string {
   return from === to ? from : `${from}부터 ${to}까지`;
 }
+
+/**
+ * 「성탄절 연휴」 — 연휴 이름 뒤에 「연휴」를 붙인다.
+ * 주말은 이름이 이미 「1월 둘째 주말」이라 그대로 둔다(「주말 연휴」는 없는 말이다). 공휴일 이름은 「주말」로 끝나지 않는다.
+ */
+export function breakLabel(title: string): string {
+  return title.endsWith("주말") ? title : `${title} 연휴`;
+}

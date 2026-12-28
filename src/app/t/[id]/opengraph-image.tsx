@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CalendarDate } from "@/contexts/calendar";
 import { findSavedItinerary, planSavedItinerary } from "@/contexts/itinerary";
-import { rangeText } from "@/shared/kernel/korean";
+import { rangeText, breakLabel } from "@/shared/kernel/korean";
 
 /**
  * 공유 링크 미리보기 이미지 — 카톡에 보냈을 때 어떤 일정인지 한눈에 보이게. 색·테두리는 사이트와 같다.
@@ -31,7 +31,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     .filter((t, i, all) => all.indexOf(t) === i)
     .slice(0, 3)
     .map((t) => ([...t].length > 13 ? `${[...t].slice(0, 12).join("")}…` : t));
-  const chip = `${view.breakTitle} 연휴`;
+  const chip = breakLabel(view.breakTitle);
   const period = rangeText(plan.startLabel, plan.endLabel);
   const brand = "뇌빼고";
   const regionSize = [...plan.regionName].length > 8 ? 76 : 92;

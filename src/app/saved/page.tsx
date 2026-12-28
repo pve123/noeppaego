@@ -10,6 +10,7 @@ import { FavoritesSkeleton } from "../_components/skeletons";
 import { SiteFooter, SiteHeader, SiteNotice } from "../_components/site-header";
 import { EMPTY_BOX } from "../_components/empty-box";
 import { BrainMascot } from "../_components/brain-mascot";
+import { breakLabel } from "@/shared/kernel/korean";
 
 export const metadata: Metadata = {
   title: "찜한 일정 | 뇌빼고",
@@ -73,7 +74,7 @@ async function Favorites() {
         {favorites.map((f) => (
           <li key={f.id} className="flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-surface shadow-pop">
             <Link href={`/t/${f.id}`} className="border-b border-ink/10 px-5 py-3.5">
-              <p className="text-sm font-bold">{f.breakTitle} 연휴</p>
+              <p className="text-sm font-bold">{breakLabel(f.breakTitle)}</p>
               <p className="font-display text-[22px] leading-tight">{f.title}</p>
             </Link>
             <div className="flex flex-1 flex-wrap items-end justify-between gap-3 px-5 py-4">
