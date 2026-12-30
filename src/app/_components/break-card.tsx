@@ -1,7 +1,7 @@
 import { RememberedLink } from "./remembered-link";
 import type { BreakStatus, LongBreakView } from "@/contexts/calendar";
 import { DayStrip } from "./day-strip";
-import { LeaveLine, PeriodLine } from "./leave-text";
+import { LeaveLine, PeriodLine } from "./break-text";
 
 /**
  * 연휴 카드 — 카드 전체가 「갈 곳 보기」 링크다. 할 일은 하나만 둔다.

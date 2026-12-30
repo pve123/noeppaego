@@ -135,7 +135,7 @@ async function Shared({ params }: Pick<PageProps<"/t/[id]">, "params">) {
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="mb-8">
-          {/* 카카오 장소 정보에는 영업시간이 없다 — 연휴엔 쉬는 곳이 많아 가기 전에 확인하게 한 번 알린다 */}
+          {/* 카카오 장소 정보에는 영업시간이 없다 — 가기 전에 확인하게 한 번 알린다(연휴면 쉬는 곳이 많다는 까닭을 붙인다) */}
           <Notice>{openHoursNotice(isWeekendTitle(view.breakTitle))}</Notice>
         </div>
         <div className="space-y-12">

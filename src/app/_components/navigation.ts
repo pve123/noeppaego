@@ -22,19 +22,20 @@ export const NAV_APPS: readonly { id: NavApp; label: string; androidPackage: str
   { id: "tmap", label: "티맵", androidPackage: "com.skt.tmap.ku" },
 ];
 
-const name = (d: Destination) => encodeURIComponent(d.name.replaceAll(",", " "));
+/** 주소에 넣을 장소 이름 — 쉼표는 이름과 좌표를 가르는 글자라 띄어쓰기로 바꾼다 */
+const encodedName = (d: Destination) => encodeURIComponent(d.name.replaceAll(",", " "));
 
 /** 웹 길찾기(카카오맵) — 앱이 없거나 PC 일 때 */
-export const webRouteUrl = (d: Destination) => `https://map.kakao.com/link/to/${name(d)},${d.lat},${d.lng}`;
+export const webRouteUrl = (d: Destination) => `https://map.kakao.com/link/to/${encodedName(d)},${d.lat},${d.lng}`;
 
 function appRouteUrl(app: NavApp, d: Destination): string {
   switch (app) {
     case "kakaomap":
       return `kakaomap://route?ep=${d.lat},${d.lng}&by=CAR`;
     case "naver":
-      return `nmap://route/car?dlat=${d.lat}&dlng=${d.lng}&dname=${name(d)}&appname=${APP_NAME}`;
+      return `nmap://route/car?dlat=${d.lat}&dlng=${d.lng}&dname=${encodedName(d)}&appname=${APP_NAME}`;
     case "tmap":
-      return `tmap://route?goalname=${name(d)}&goalx=${d.lng}&goaly=${d.lat}`;
+      return `tmap://route?goalname=${encodedName(d)}&goalx=${d.lng}&goaly=${d.lat}`;
   }
 }
 

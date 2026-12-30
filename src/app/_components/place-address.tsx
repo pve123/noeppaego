@@ -61,9 +61,7 @@ export function AddressBar({
           aria-label="카카오맵에서 이 주소 보기"
           className={`${pill} border-ink/25 bg-surface text-ink/75 hover:border-ink/30 hover:text-ink`}
         >
-          <svg viewBox="0 0 24 24" aria-hidden className="size-4 sm:hidden" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4zM9 4v14M15 6v14" />
-          </svg>
+          {MAP_ICON}
           <span className="hidden sm:inline">
             지도 <span aria-hidden className="ml-0.5">↗</span>
           </span>

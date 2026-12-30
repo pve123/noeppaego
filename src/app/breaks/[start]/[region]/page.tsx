@@ -137,7 +137,7 @@ async function Itinerary({ params, searchParams }: PageProps<"/breaks/[start]/[r
               {ai ? "직접 바꾼 칸이 있어요. 바꾼 일정에는 AI 소개가 붙지 않아요." : "직접 바꾼 칸이 있어요."}
             </Notice>
           )}
-          {/* 카카오 장소 정보에는 영업시간이 없다 — 연휴엔 쉬는 곳이 많아 가기 전에 확인하게 한 번 알린다.
+          {/* 카카오 장소 정보에는 영업시간이 없다 — 가기 전에 확인하게 한 번 알린다(연휴면 쉬는 곳이 많다는 까닭을 붙인다).
               날씨 안내와 한 상자에 둬 1일차가 덜 밀리게 한다 */}
           <Notice>
             <span className="block">{openHoursNotice(longBreak.kind === "weekend")}</span>

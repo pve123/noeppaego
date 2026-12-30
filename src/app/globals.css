@@ -9,7 +9,7 @@
  */
 :root {
   color-scheme: light dark;
-  /* 화면 바탕 — 이름은 크림이지만 어두운 화면에서는 먹색이 된다 */
+  /* 화면 바탕 — 이름은 크림이지만 어두운 화면에서는 밤바다 색이 된다 */
   --cream: #faf5ec;
   --surface: #fffdf9;
   /* 글자 색 — 어두운 화면에서는 크림이 된다 */
@@ -135,7 +135,7 @@ body {
     }
   }
 
-  /* 진한 띠 안의 글자 — 크림·옅은 크림(바탕 cream 이 어두운 화면에서 먹색이 되어도 그대로) */
+  /* 진한 띠 안의 글자 — 크림·옅은 크림(바탕 cream 이 어두운 화면에서 밤바다 색이 되어도 그대로) */
   .bg-band {
     --cream: #fff3dc;
     --soft-ink: #d9cfbe;
@@ -300,6 +300,10 @@ html {
     transform: translateY(0) scale(1);
   }
 }
+.install-bob {
+  animation: loading-pin 0.7s ease-in-out 0.5s 2;
+}
+
 /* 첫 화면 캐릭터 — 물 위에 떠 있는 듯 천천히 */
 .float {
   animation: float 4.5s ease-in-out infinite;
@@ -312,10 +316,6 @@ html {
   50% {
     transform: translateY(-6px) rotate(-1.5deg);
   }
-}
-
-.install-bob {
-  animation: loading-pin 0.7s ease-in-out 0.5s 2;
 }
 
 /* 시트(모달 dialog)가 열려 있으면 뒤 화면이 스크롤되지 않게 */

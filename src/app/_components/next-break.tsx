@@ -1,7 +1,7 @@
 import { RememberedLink } from "./remembered-link";
 import type { LongBreakView } from "@/contexts/calendar";
 import { DayLegend, DayStrip } from "./day-strip";
-import { periodText } from "./leave-text";
+import { periodText } from "./break-text";
 import { BUTTON_LG, PRIMARY } from "./button-styles";
 
 /**

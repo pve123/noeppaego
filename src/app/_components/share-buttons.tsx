@@ -4,7 +4,8 @@ import { useState } from "react";
 import { BAND_BUTTON, BAND_OUTLINE, BAND_ROW } from "./band-button";
 import { CopyLinkButton } from "./copy-link-button";
 import { googleCalendarUrl, type CalendarTrip } from "./google-calendar";
-import { KAKAO_APP_KEY, KAKAO_COLORS, sendKakaoFeed, shareNatively, useCanShare } from "./share";
+import { KAKAO_APP_KEY } from "./kakao-key";
+import { KAKAO_COLORS, sendKakaoFeed, shareNatively, useCanShare } from "./share";
 
 /**
  * 공유 페이지의 보내기 버튼 — 카톡 보내기 · 링크 공유(휴대폰은 공유 창, 없으면 복사) · 캘린더에 추가(구글 캘린더).

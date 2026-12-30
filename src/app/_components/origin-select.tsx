@@ -119,7 +119,7 @@ export function OriginSelect({
         >
           {isHere ? <CrosshairIcon className="size-4" /> : <PinIcon className="size-4" />}
           {selectedName}
-          <svg viewBox="0 0 12 8" aria-hidden className={`ml-1 w-3 transition-transform duration-300 ${open ? "" : ""}`}>
+          <svg viewBox="0 0 12 8" aria-hidden className="ml-1 w-3">
             <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>

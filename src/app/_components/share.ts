@@ -1,9 +1,8 @@
 "use client";
 
+import { KAKAO_APP_KEY } from "./kakao-key";
 import { useBrowserValue } from "./use-browser-value";
 
-/** 지도와 같은 카카오 JavaScript 키 — 카카오 개발자 콘솔 「플랫폼 > Web」에 사이트 도메인이 등록돼 있어야 보내진다 */
-export const KAKAO_APP_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
 const SDK_URL = "https://t1.kakaocdn.net/kakao_js_sdk/2.8.3/kakao.min.js";
 const SDK_INTEGRITY = "sha384-oroumrnFVE0xtgqyDZJARgERibXg2C28380uaUZz2kHDS5CR7tu20eGiOU6GkTpy";
 

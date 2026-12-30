@@ -9,7 +9,9 @@ import { AddressBar } from "./place-address";
 import { ZoomableImage } from "./zoomable-image";
 
 /** 일차별 색 — 지도 핀·동선과 같은 순서 */
-export const DAY_TONES: MapPin["tone"][] = ["yellow", "mint", "coral"];
+const DAY_TONES: MapPin["tone"][] = ["yellow", "mint", "coral"];
+/** n일차의 색 — 색이 모자라면 처음부터 다시 돈다 */
+export const dayToneOf = (dayNumber: number) => DAY_TONES[(dayNumber - 1) % DAY_TONES.length];
 const DAY_BG = { yellow: "bg-yellow", mint: "bg-mint", coral: "bg-coral", lavender: "bg-lavender", ink: "bg-ink" };
 
 /**
@@ -54,7 +56,7 @@ export function ItineraryDay({
   /** 칸 바꾸기 주소 — 없으면 바꾸기를 보여 주지 않는다(저장한 일정) */
   hrefFor?: HrefFor;
 }) {
-  const tone = DAY_TONES[(day.dayNumber - 1) % DAY_TONES.length];
+  const tone = dayToneOf(day.dayNumber);
   return (
     // scroll-mt — 위 칩으로 넘어왔을 때 제목 띠(68px) 밑에 맞춰 선다
     <section id={`d${day.dayNumber}`} aria-labelledby={`day-${day.dayNumber}`} className="scroll-mt-[68px]">
@@ -96,7 +98,7 @@ function DayJump({ current, count }: { current: number; count: number }) {
             aria-current={here ? "true" : undefined}
             aria-label={`${n}일차로`}
             className={`flex size-8 items-center justify-center rounded-full border-2 font-display text-[15px] transition-colors ${
-              here ? `border-ink/10 ${DAY_BG[DAY_TONES[(n - 1) % DAY_TONES.length]]}` : "border-ink/25 bg-surface text-ink/70 hover:border-ink/30"
+              here ? `border-ink/10 ${DAY_BG[dayToneOf(n)]}` : "border-ink/25 bg-surface text-ink/70 hover:border-ink/30"
             }`}
           >
             {n}
@@ -185,7 +187,7 @@ function SlotCard({ slot, hrefFor }: { slot: SlotView; hrefFor?: HrefFor }) {
         <div className="flex flex-col gap-2 border-t-2 border-dashed border-ink/25 bg-cream py-2.5 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5 sm:px-4">
           {/* 휴대폰: 제목 줄(라벨 · 원래대로) 아래 후보를 옆으로 민다 / 넓은 화면: 한 줄에 이어 놓는다 */}
           <div className="flex items-center justify-between px-3 sm:contents">
-            <span className="font-bold text-muted sm:mr-1">{slot.time === "cafe" ? "다른 카페로 바꾸기" : isMeal(slot) ? "다른 식당으로 바꾸기" : slot.time === "night" ? "다른 숙소로 바꾸기" : "다른 곳으로 바꾸기"}</span>
+            <span className="font-bold text-muted sm:mr-1">{changeLabelOf(slot)}</span>
             {slot.picked && (
               <Link
                 href={hrefFor(slot.key)}
@@ -254,6 +256,14 @@ function WordWrap({ text }: { text: string }) {
 }
 
 const isMeal = (slot: SlotView) => slot.time === "lunch" || slot.time === "dinner";
+
+/** 바꿀 후보 줄의 제목 — 칸 종류에 맞춰 부른다 */
+function changeLabelOf(slot: SlotView): string {
+  if (slot.time === "cafe") return "다른 카페로 바꾸기";
+  if (isMeal(slot)) return "다른 식당으로 바꾸기";
+  if (slot.time === "night") return "다른 숙소로 바꾸기";
+  return "다른 곳으로 바꾸기";
+}
 
 const KIND_LABEL: Partial<Record<PlaceView["kind"], string>> = { sight: "관광지", culture: "문화시설", festival: "축제", lodging: "숙소" };
 /** 종류마다 태그 색 — 식당 코랄 · 카페 피치 · 관광지 민트 · 축제 노랑 · 숙소 라벤더 */

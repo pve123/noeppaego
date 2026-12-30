@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DAY_MS } from "@/shared/kernel/travel-window";
 import { inApp, isAndroid, isIOS } from "./device";
 import { PLAY_STORE_URL } from "./play-store";
 
@@ -25,6 +26,12 @@ type Mode = "play" | "ios" | "desktop";
 const KEY = "ht_install";
 const SNOOZE_DAYS = 14;
 const VISITS_TO_ASK = 3;
+/** 미리보기(?install-preview)는 화면이 그려지자마자 띄운다 */
+const PREVIEW_DELAY_MS = 300;
+/** 저장 직후엔 「저장했어요」 문구를 먼저 보게 한 뒤 */
+const AFTER_SAVE_DELAY_MS = 1800;
+/** 그 밖에는 화면을 읽을 틈을 주고 나서 */
+const READING_DELAY_MS = 4000;
 const PAGES = [/^\/$/, /^\/t\/[^/]+$/, /^\/saved$/];
 
 type Memory = { visits: number; lastDay?: string; snoozeUntil?: number; installed?: boolean };
@@ -105,7 +112,7 @@ export function InstallPrompt() {
   useEffect(() => {
     if (!mode || open) return;
     if (previewMode()) {
-      const t = setTimeout(() => setOpen(true), 300);
+      const t = setTimeout(() => setOpen(true), PREVIEW_DELAY_MS);
       return () => clearTimeout(t);
     }
     if (inApp()) return;
@@ -117,12 +124,12 @@ export function InstallPrompt() {
     // 화면을 읽을 틈을 주고 나서 — 저장 직후엔 「저장했어요」 문구를 먼저 보게
     const t = setTimeout(() => {
       if (!document.querySelector("[data-save-bar]")) setOpen(true);
-    }, justSaved ? 1800 : 4000);
+    }, justSaved ? AFTER_SAVE_DELAY_MS : READING_DELAY_MS);
     return () => clearTimeout(t);
   }, [mode, open, pathname]);
 
   const close = useCallback(() => {
-    write({ ...read(), snoozeUntil: Date.now() + SNOOZE_DAYS * 24 * 60 * 60 * 1000 });
+    write({ ...read(), snoozeUntil: Date.now() + SNOOZE_DAYS * DAY_MS });
     setOpen(false);
   }, []);
 

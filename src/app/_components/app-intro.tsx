@@ -9,8 +9,10 @@
  * 그림은 삼성 인터넷 다크 모드가 색을 바꾸지 못하게 PNG 부품(public/art/intro)으로 쌓는다.
  */
 
+import { TWA_SESSION_KEY } from "./device";
+
 /** 앱으로 처음 열었는지 보고 표시를 붙인다. 주소에 ?intro-preview 를 붙이면 브라우저에서도 미리 볼 수 있다 */
-const DECIDE = `try{var p=/[?&]intro-preview\\b/.test(location.search),a=document.referrer.indexOf("android-app://")===0;if(a)sessionStorage.setItem("ht_twa","1");if((p||(a&&!sessionStorage.getItem("ht_intro")))&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-intro","");sessionStorage.setItem("ht_intro","1")}}catch(e){}`;
+const DECIDE = `try{var p=/[?&]intro-preview\\b/.test(location.search),a=document.referrer.indexOf("android-app://")===0;if(a)sessionStorage.setItem("${TWA_SESSION_KEY}","1");if((p||(a&&!sessionStorage.getItem("ht_intro")))&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.setAttribute("data-intro","");sessionStorage.setItem("ht_intro","1")}}catch(e){}`;
 
 export function AppIntroScript() {
   return <script dangerouslySetInnerHTML={{ __html: DECIDE }} />;

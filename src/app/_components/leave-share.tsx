@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { CHIP } from "./button-styles";
 import { CheckIcon, CopyIcon } from "./icons";
-import { KAKAO_APP_KEY, KAKAO_COLORS, sendKakaoFeed, shareNatively, useCanShare } from "./share";
+import { KAKAO_APP_KEY } from "./kakao-key";
+import { KAKAO_COLORS, sendKakaoFeed, shareNatively, useCanShare } from "./share";
 import { useCopied } from "./use-copied";
 
 /** 카카오 노랑 칩 — CHIP 과 높이·모서리를 맞추고 색만 카카오 것으로 */
