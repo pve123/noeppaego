@@ -5,7 +5,7 @@ import { HolidayCalendarRepository } from "../domain/holiday-calendar-repository
 import { BreakOption, LongBreak } from "../domain/long-break";
 import { bestLeavePlan, leavePlanTotals } from "../domain/leave-budget";
 import { planLongBreaks } from "../domain/long-break-planner";
-import { coveredByBreak, upcomingWeekends, weekendBreak, weekendTitle, type WeekendWhen } from "../domain/weekend";
+import { coveredByBreak, SATURDAY, upcomingWeekends, weekendBreak, weekendTitle, type WeekendWhen } from "../domain/weekend";
 
 // ── 쿼리 ─────────────────────────────────────────────
 
@@ -65,7 +65,7 @@ export type LeavePlanView = {
   used: number;
   totalDays: number;
   /** name 은 대표 이름 하나(「설날과 대체공휴일(설날)」 → 「설날」) — 여러 연휴를 한 줄에 늘어놓을 때 */
-  picks: { key: string; title: string; name: string; option: BreakOptionView; extraDays: number }[];
+  picks: { key: string; title: string; name: string; option: BreakOptionView }[];
 };
 
 type LongBreaksView = {
@@ -96,17 +96,22 @@ export async function findLongBreaks(
   const calendar = await repository.findByYear(year);
   const planned = planLongBreaks(calendar);
   const breaks = planned.map((b) => toView(b, calendar, query.today));
+  const upcoming = breaks.find((b) => b.status.kind !== "past");
+  // 올해를 보고 있을 때만 내년으로 넘어간다 — 내년 탭에서는 그 해 목록이 전부다
+  const next = upcoming ?? (year === query.today.year ? await firstBreakOfNextYear(query.today, repository) : undefined);
+  // 공휴일 발표 전인 해는 계획을 세울 수 없다
+  const leavePlan = query.leave === undefined || calendar.isEmpty ? undefined : leavePlanView(planned, calendar, query.today, query.leave);
 
   return {
     year,
     years,
     notPublished: calendar.isEmpty,
     holidayCount: calendar.holidayCount,
-    freeBreakCount: breaks.filter((b) => b.base.leaveCount === 0).length,
-    next: breaks.find((b) => b.status.kind !== "past") ?? (year === query.today.year ? await firstBreakOfNextYear(query.today, repository) : undefined),
+    freeBreakCount: planned.filter((b) => b.isFree).length,
+    next,
     breaks,
     weekends: await weekendViews(query.today, repository),
-    leavePlan: query.leave === undefined || calendar.isEmpty ? undefined : leavePlanView(planned, calendar, query.today, query.leave),
+    leavePlan,
   };
 }
 
@@ -136,12 +141,14 @@ function leavePlanView(planned: readonly LongBreak[], calendar: HolidayCalendar,
       title: joinWithAnd(longBreak.holidayNames),
       name: longBreak.holidayNames.find((n) => !n.startsWith("대체공휴일")) ?? longBreak.holidayNames[0],
       option: optionView(option, calendar),
-      extraDays: option.length - longBreak.base.length,
     })),
   };
 }
 
-/** 주말을 미리 열어 두는 날수 — 다음 주 토요일까지(월요일에 보면 12일 뒤) */
+/**
+ * 주말을 미리 열어 두는 날수 — 이보다 먼 토요일은 주소로 들어와도 열지 않는다.
+ * 첫 화면에 나오는 가장 먼 주말은 12일 뒤(월요일에 본 다음 주 토요일)다. 13이라 일요일에 여는 2주 뒤 토요일까지는 받는다.
+ */
 const WEEKEND_AHEAD_DAYS = 13;
 
 async function weekendViews(today: CalendarDate, repository: HolidayCalendarRepository): Promise<LongBreakView[]> {
@@ -153,13 +160,15 @@ async function weekendViews(today: CalendarDate, repository: HolidayCalendarRepo
  * 주말 하나 — 토요일이 아니거나, 다음 주보다 먼 주말이거나, 연휴에 이미 들어 있으면 없다.
  * 지난 주말은 그대로 연다. 저장하거나 공유한 주소가 주말이 지난 뒤에도 열려야 한다.
  */
-async function weekendView(saturday: CalendarDate, today: CalendarDate, repository: HolidayCalendarRepository): Promise<LongBreakView | undefined> {
-  if (saturday.weekday !== 6 || today.daysUntil(saturday) > WEEKEND_AHEAD_DAYS) return undefined;
+async function weekendView(start: CalendarDate, today: CalendarDate, repository: HolidayCalendarRepository): Promise<LongBreakView | undefined> {
+  if (start.weekday !== SATURDAY || today.daysUntil(start) > WEEKEND_AHEAD_DAYS) return undefined;
+  const saturday = start;
   // 작년보다 오래된 주말은 연휴와 마찬가지로 찾지 않는다
-  if (!yearsAround(saturday, today).includes(saturday.year)) return undefined;
+  const years = yearsAround(saturday, today);
+  if (!years.includes(saturday.year)) return undefined;
   const weekend = weekendBreak(saturday);
   // 1월 첫 주말은 그 해 연휴(신정)에, 12월 마지막 주말은 다음 해 연휴에 걸릴 수 있어 두 해를 다 본다
-  const calendars = await Promise.all(yearsAround(saturday, today).map((year) => repository.findByYear(year)));
+  const calendars = await Promise.all(years.map((year) => repository.findByYear(year)));
   if (calendars.some((calendar) => coveredByBreak(weekend.base, planLongBreaks(calendar)))) return undefined;
 
   const calendar = calendars.find((c) => c.year === saturday.year) ?? new HolidayCalendar(saturday.year, []);
@@ -178,7 +187,7 @@ export type FindLongBreak = {
 };
 
 /**
- * 연휴 하나. 1월 연휴는 전년 12월 말에 시작할 수 있어 시작일의 해와 다음 해를 같이 본다.
+ * 연휴 하나 — 연휴가 아니면 평범한 주말(weekendView). 1월 연휴는 전년 12월 말에 시작할 수 있어 시작일의 해와 다음 해를 같이 본다.
  * 작년·올해·내년 밖이면 찾지 않는다 — 작년 연휴도 넣어 해가 바뀌어도 저장·공유한 일정의 링크가 열리게.
  */
 export async function findLongBreak(

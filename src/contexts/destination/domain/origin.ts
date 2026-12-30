@@ -35,6 +35,9 @@ const roughly = (n: number) => Math.round(n * 100) / 100;
 /** 우리나라 안만 — 바다 건너 엉뚱한 좌표로 추천하지 않게 */
 const inKorea = (lat: number, lng: number) => lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132;
 
+/** 「내 위치」 출발지인가 */
+export const isHereOrigin = (id: string) => id.startsWith(HERE);
+
 /** 「내 위치」 출발지 — `here:위도,경도`. 형식이 틀리거나 우리나라 밖이면 undefined */
 function hereOrigin(id: string | undefined): Origin | undefined {
   if (!id?.startsWith(HERE)) return undefined;

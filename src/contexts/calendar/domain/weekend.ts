@@ -1,7 +1,8 @@
 import { CalendarDate } from "./calendar-date";
 import { BreakOption, LongBreak } from "./long-break";
 
-const SATURDAY = 6;
+/** CalendarDate.weekday 의 토요일 */
+export const SATURDAY = 6;
 const ORDINALS = ["첫째", "둘째", "셋째", "넷째", "다섯째"] as const;
 
 /** 이번 주(월요일부터 일요일까지)의 주말인가, 다음 주의 주말인가 */

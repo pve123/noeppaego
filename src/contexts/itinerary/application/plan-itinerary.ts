@@ -1,4 +1,4 @@
-import { durationLabel, estimateDriveMinutes } from "@/shared/kernel/duration";
+import { durationLabel, estimateLocalDriveMinutes } from "@/shared/kernel/duration";
 import { rangeText } from "@/shared/kernel/korean";
 import { dateLabel, TravelWindow } from "@/shared/kernel/travel-window";
 import { CafeFinder, DriveTimes, LodgingPages, Place, PlaceCatalog, PlaceIntros, PlaceKind, RestaurantFinder } from "../domain/place";
@@ -258,7 +258,7 @@ async function travelLabels(
           if (!leg) return undefined;
           const minutes =
             (await driveTimes.minutes(leg.from.location, leg.to.location)) ??
-            estimateDriveMinutes(leg.from.location.distanceKm(leg.to.location));
+            estimateLocalDriveMinutes(leg.from.location.distanceKm(leg.to.location));
           return `차로 ${durationLabel(minutes)}`;
         }),
       );

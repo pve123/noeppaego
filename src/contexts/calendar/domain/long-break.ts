@@ -27,6 +27,7 @@ export class BreakOption {
 
 /**
  * 공휴일 하나(또는 붙어 있는 여러 개)를 중심으로 한 연휴.
+ * 평범한 주말도 같은 모양으로 담는다(weekendBreak) — 공휴일 이름이 없고 쉬는 방법이 하나다.
  * options[0] 이 연차를 가장 적게 쓰는 방법이고, 뒤로 갈수록 연차를 더 써서 길게 쉰다.
  */
 export class LongBreak {

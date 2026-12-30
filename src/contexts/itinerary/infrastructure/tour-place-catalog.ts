@@ -1,6 +1,6 @@
 import "server-only";
 import { Coordinate } from "@/shared/kernel/coordinate";
-import { TravelWindow } from "@/shared/kernel/travel-window";
+import { compactDate, TravelWindow } from "@/shared/kernel/travel-window";
 import { unwrap } from "@/shared/public-data/public-data";
 import {
   ContentType,
@@ -40,8 +40,7 @@ export class TourPlaceCatalog implements PlaceCatalog {
   }
 
   async festivalsIn(regionCode: string, window: TravelWindow): Promise<Place[]> {
-    const compact = (iso: string) => iso.replaceAll("-", "");
-    const items = unwrap(await fetchFestivals(compact(window.start), compact(window.end)));
+    const items = unwrap(await fetchFestivals(compactDate(window.start), compactDate(window.end)));
     return items.flatMap((item) => {
       const start = isoOf(item.eventstartdate);
       const end = isoOf(item.eventenddate);

@@ -3,7 +3,7 @@ import { rangeText } from "@/shared/kernel/korean";
 import { dotDate, TravelWindow } from "@/shared/kernel/travel-window";
 import { isJeju, recommendDestinations, recommendedReach, reachMinutes, type ReachPreference } from "../domain/destination-recommender";
 import { FestivalRepository } from "../domain/festival";
-import { AreaNames, ORIGINS, originOf } from "../domain/origin";
+import { AreaNames, isHereOrigin, ORIGINS, originOf } from "../domain/origin";
 import type { RoadTables } from "../domain/roads";
 
 // ── 쿼리 ─────────────────────────────────────────────
@@ -14,7 +14,7 @@ export type FindDestinations = {
   end: string;
   /** 출발지 id — 모르면 서울 */
   originId?: string;
-  /** 얼마나 멀리 — 없으면 연휴 길이에 맞게(recommendedReach) */
+  /** 얼마나 멀리 — 없으면 쉬는 날수에 맞게(recommendedReach) */
   reach?: ReachPreference;
 };
 
@@ -25,13 +25,12 @@ export type FestivalView = {
   title: string;
   /** 「2026.01.01부터 12.31까지」 — 끝날이 같은 해면 연도를 뺀다 */
   dateLabel: string;
-  /** 연휴 내내 열린다 — 아무 날이나 가도 된다 */
+  /** 쉬는 기간(연휴나 주말) 내내 열린다 — 아무 날이나 가도 된다 */
   wholeBreak: boolean;
-  address: string;
   imageUrl?: string;
 };
 
-export type LatLng = { lat: number; lng: number };
+type LatLng = { lat: number; lng: number };
 
 export type DestinationView = {
   code: string;
@@ -54,7 +53,7 @@ type DestinationsView = {
   reachText?: string;
   /** 고른 거리 */
   reach: ReachPreference;
-  /** 연휴 길이에 맞는 거리 — 칩에 「추천」을 붙이고, 이 값이면 주소에 남기지 않는다 */
+  /** 쉬는 날수에 맞는 거리 — 칩에 「추천」을 붙이고, 이 값이면 주소에 남기지 않는다 */
   recommended: ReachPreference;
   destinations: DestinationView[];
 };
@@ -70,19 +69,19 @@ export async function findDestinations(
   const window = TravelWindow.of(query.start, query.end);
   const origin = originOf(query.originId);
   // 내 위치는 동네 이름을 붙여 어디서 재는지 보이게 — 못 찾으면 「내 위치」 그대로
-  const area = origin.id.startsWith("here:") ? await areas.nameAt(origin.at) : undefined;
+  const area = isHereOrigin(origin.id) ? await areas.nameAt(origin.at) : undefined;
   const [festivals, roads] = await Promise.all([repository.findOverlapping(window), roadTables.forOrigin(origin.id)]);
   const recommended = recommendedReach(window.days);
   const preference = query.reach ?? recommended;
-  const reach = reachMinutes(preference);
-  const destinations = recommendDestinations(festivals, window, origin.at, undefined, preference, roads);
+  const reachLimitMinutes = reachMinutes(preference);
+  const destinations = recommendDestinations(festivals, window, origin.at, preference, roads);
 
   return {
     originId: origin.id,
     originName: area ? `${area} 근처` : origin.name,
     origin: { lat: origin.at.lat, lng: origin.at.lng },
     origins: ORIGINS.map(({ id, name }) => ({ id, name })),
-    reachText: Number.isFinite(reach) ? `차로 ${durationLabel(reach)} 안` : undefined,
+    reachText: Number.isFinite(reachLimitMinutes) ? `차로 ${durationLabel(reachLimitMinutes)} 안` : undefined,
     reach: preference,
     recommended,
     destinations: destinations.map((d) => ({
@@ -94,11 +93,16 @@ export async function findDestinations(
       festivals: d.festivals.map((f) => ({
         id: f.id,
         title: f.title,
-        dateLabel: rangeText(dotDate(f.start), f.start.slice(0, 4) === f.end.slice(0, 4) ? dotDate(f.end).slice(5) : dotDate(f.end)),
+        dateLabel: festivalDateLabel(f.start, f.end),
         wholeBreak: window.overlapDays(f.start, f.end) === window.days,
-        address: f.address,
         imageUrl: f.imageUrl,
       })),
     })),
   };
+}
+
+/** 「2026.01.01부터 12.31까지」 — 끝날이 시작과 같은 해면 연도(`2026.`)를 뺀다 */
+function festivalDateLabel(start: string, end: string): string {
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  return rangeText(dotDate(start), sameYear ? dotDate(end).slice("2026.".length) : dotDate(end));
 }

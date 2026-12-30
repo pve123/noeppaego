@@ -7,7 +7,7 @@ type Holiday = {
 
 /**
  * 한 해의 쉬는 날 달력(애그리거트 루트).
- * 주말과 공휴일만 안다. 연차는 계획하는 쪽(LongBreakPlanner)이 정한다.
+ * 주말과 공휴일만 안다. 연차는 계획하는 쪽(planLongBreaks)이 정한다.
  */
 export class HolidayCalendar {
   private readonly namesByDate = new Map<string, string[]>();
@@ -37,7 +37,7 @@ export class HolidayCalendar {
 
   /** 이 해에 공휴일 자료가 하나도 없다 — 아직 발표 전인 해. */
   get isEmpty(): boolean {
-    return ![...this.namesByDate.keys()].some((iso) => iso.startsWith(`${this.year}-`));
+    return this.holidayCount === 0;
   }
 
   isHoliday(date: CalendarDate): boolean {
@@ -57,6 +57,7 @@ export class HolidayCalendar {
     return this.namesByDate.get(date.iso) ?? [];
   }
 
+  /** 이 해의 공휴일 수 — 경계 밖 날짜(다음 해 1월 1일 등)는 세지 않는다 */
   get holidayCount(): number {
     return [...this.namesByDate.keys()].filter((iso) => iso.startsWith(`${this.year}-`)).length;
   }

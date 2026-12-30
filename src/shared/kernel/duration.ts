@@ -9,7 +9,7 @@ const OVERHEAD_MINUTES = 2;
  * 길찾기를 못 했을 때 직선 거리로 어림한 차 이동 시간(분) — 같은 날 장소끼리(수 km)를 염두에 둔 값.
  * 화면은 길찾기 결과와 같은 「차로 약 N분」으로 보여 줘 한 화면에 두 형식이 섞이지 않게 한다.
  */
-export function estimateDriveMinutes(straightKm: number): number {
+export function estimateLocalDriveMinutes(straightKm: number): number {
   return (straightKm * ROAD_FACTOR * 60) / LOCAL_KMH + OVERHEAD_MINUTES;
 }
 
@@ -24,7 +24,7 @@ const INTERCITY_OVERHEAD_MINUTES = 10;
  * 출발 도시에서 다른 지역까지 직선 거리로 어림한 차 이동 시간(분) — 서울에서 강릉(약 165km) 약 2시간 50분, 부산(약 325km) 약 5시간 25분.
  * 막히지 않을 때 기준이다. 섬은 배·비행기라 맞지 않는다.
  */
-export function estimateTripMinutes(straightKm: number): number {
+export function estimateIntercityDriveMinutes(straightKm: number): number {
   return (straightKm * INTERCITY_ROAD_FACTOR * 60) / INTERCITY_KMH + INTERCITY_OVERHEAD_MINUTES;
 }
 

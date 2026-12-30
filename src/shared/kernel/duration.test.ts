@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { durationLabel, estimateDriveMinutes, estimateTripMinutes } from "./duration";
+import { durationLabel, estimateLocalDriveMinutes, estimateIntercityDriveMinutes } from "./duration";
 
 describe("durationLabel", () => {
   it("10분 미만은 분 그대로, 그 위는 5분 단위", () => {
@@ -15,20 +15,20 @@ describe("durationLabel", () => {
   });
 });
 
-describe("estimateDriveMinutes", () => {
+describe("estimateLocalDriveMinutes", () => {
   it("직선 1km 는 약 5분, 5km 는 약 15분 — 길찾기 결과와 같은 모양으로 보인다", () => {
-    expect(durationLabel(estimateDriveMinutes(1))).toBe("약 5분");
-    expect(durationLabel(estimateDriveMinutes(5))).toBe("약 15분");
+    expect(durationLabel(estimateLocalDriveMinutes(1))).toBe("약 5분");
+    expect(durationLabel(estimateLocalDriveMinutes(5))).toBe("약 15분");
   });
 
   it("거리가 0 이어도 출발·주차 몇 분은 든다", () => {
-    expect(durationLabel(estimateDriveMinutes(0))).toBe("약 2분");
+    expect(durationLabel(estimateLocalDriveMinutes(0))).toBe("약 2분");
   });
 });
 
-describe("estimateTripMinutes", () => {
+describe("estimateIntercityDriveMinutes", () => {
   it("직선 165km(서울–강릉)는 약 2시간 50분, 325km(서울–부산)는 약 5시간 25분", () => {
-    expect(durationLabel(estimateTripMinutes(165))).toBe("약 2시간 50분");
-    expect(durationLabel(estimateTripMinutes(325))).toBe("약 5시간 25분");
+    expect(durationLabel(estimateIntercityDriveMinutes(165))).toBe("약 2시간 50분");
+    expect(durationLabel(estimateIntercityDriveMinutes(325))).toBe("약 5시간 25분");
   });
 });

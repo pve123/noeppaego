@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { Coordinate, SEOUL } from "@/shared/kernel/coordinate";
+import { Coordinate } from "@/shared/kernel/coordinate";
 import { recommendDestinations, recommendedReach, reachMinutes, reachPreferenceOf } from "./destination-recommender";
 import { Festival } from "./festival";
 import { TravelWindow } from "@/shared/kernel/travel-window";
 
+const SEOUL = new Coordinate(37.5665, 126.978); // 서울시청
 const GANGNEUNG = new Coordinate(37.7519, 128.8761); // 서울에서 약 165km, 차로 약 2시간 50분
 const BUSAN = new Coordinate(35.1796, 129.0756); // 약 325km, 차로 약 5시간 25분
 const JEJU = new Coordinate(33.4996, 126.5312); // 약 450km
@@ -17,7 +18,6 @@ const festival = (regionCode: string, location: Coordinate, start: string, end: 
   end,
   location,
   region: { code: regionCode, name: regionCode },
-  address: "",
 });
 
 const codes = (window: TravelWindow, festivals: Festival[]) =>
@@ -58,7 +58,6 @@ describe("recommendDestinations", () => {
       ],
       threeDays,
       SEOUL,
-      undefined,
       "any",
     ).map((d) => d.region.code);
     expect(result).toEqual(["부산", "파주", "강릉"]);
@@ -110,11 +109,6 @@ describe("recommendDestinations", () => {
     );
     expect(d.festivals.map((f) => threeDays.overlapDays(f.start, f.end))).toEqual([3, 1]);
   });
-
-  it("최대 limit 곳까지만", () => {
-    const many = Array.from({ length: 8 }, (_, i) => festival(`지역${i}`, PAJU, "2026-12-25", "2026-12-25"));
-    expect(recommendDestinations(many, threeDays, SEOUL, 5)).toHaveLength(5);
-  });
 });
 
 describe("얼마나 멀리 — 사용자가 고른 거리", () => {
@@ -126,7 +120,7 @@ describe("얼마나 멀리 — 사용자가 고른 거리", () => {
   it("사흘 연휴에 차로 2시간을 고르면 강릉(차로 약 2시간 50분)은 빠지고 파주만", () => {
     const threeDays = TravelWindow.of("2026-12-25", "2026-12-27");
     const list = [festival("강릉", GANGNEUNG, "2026-12-25", "2026-12-25"), festival("파주", PAJU, "2026-12-25", "2026-12-25")];
-    expect(recommendDestinations(list, threeDays, SEOUL, undefined, "2h").map((d) => d.region.code)).toEqual(["파주"]);
+    expect(recommendDestinations(list, threeDays, SEOUL, "2h").map((d) => d.region.code)).toEqual(["파주"]);
   });
 
   it("제주는 「어디든」을 고르고 사흘 이상일 때만", () => {
@@ -134,9 +128,9 @@ describe("얼마나 멀리 — 사용자가 고른 거리", () => {
     const twoDays = TravelWindow.of("2026-12-26", "2026-12-27");
     const threeDays = TravelWindow.of("2026-12-25", "2026-12-27");
     const fiveDays = TravelWindow.of("2026-12-24", "2026-12-28");
-    expect(recommendDestinations(jeju, twoDays, SEOUL, undefined, "any")).toEqual([]);
-    expect(recommendDestinations(jeju, threeDays, SEOUL, undefined, "any")).toHaveLength(1);
-    expect(recommendDestinations(jeju, fiveDays, SEOUL, undefined, "4h")).toEqual([]);
+    expect(recommendDestinations(jeju, twoDays, SEOUL, "any")).toEqual([]);
+    expect(recommendDestinations(jeju, threeDays, SEOUL, "any")).toHaveLength(1);
+    expect(recommendDestinations(jeju, fiveDays, SEOUL, "4h")).toEqual([]);
   });
 
   it("주소 값 — 모르면 undefined(연휴 길이에 맞게), 예전 near·far 는 비슷한 칩으로", () => {
@@ -160,14 +154,14 @@ describe("도로 표 — 미리 계산한 차 경로", () => {
 
   it("표에 있으면 실제 시간과 대표 좌표를 쓴다 — 3시간 16분이라 「차로 2시간」에서 빠지고 「차로 4시간」에 든다", () => {
     const list = [festival("강릉", GANGNEUNG, "2026-12-25", "2026-12-25")];
-    const [d] = recommendDestinations(list, threeDays, SEOUL, undefined, "4h", roads);
+    const [d] = recommendDestinations(list, threeDays, SEOUL, "4h", roads);
     expect(d.driveMinutes).toBe(196);
     expect(d.center).toBe(GANGNEUNG_HALL);
-    expect(recommendDestinations(list, threeDays, SEOUL, undefined, "2h", roads)).toEqual([]);
+    expect(recommendDestinations(list, threeDays, SEOUL, "2h", roads)).toEqual([]);
   });
 
   it("표에 없으면 직선 거리로 어림하고 축제들의 가운데를 쓴다", () => {
-    const [d] = recommendDestinations([festival("파주", PAJU, "2026-12-25", "2026-12-25")], threeDays, SEOUL, undefined, "2h", roads);
+    const [d] = recommendDestinations([festival("파주", PAJU, "2026-12-25", "2026-12-25")], threeDays, SEOUL, "2h", roads);
     expect(d.center.lat).toBeCloseTo(PAJU.lat);
     expect(d.driveMinutes).toBeGreaterThan(30);
   });

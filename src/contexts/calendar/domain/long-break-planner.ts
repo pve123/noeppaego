@@ -11,7 +11,7 @@ type PlanRule = {
   readonly maxTies: number;
 };
 
-const DEFAULT_PLAN_RULE: PlanRule = {
+const RULE: PlanRule = {
   maxLeave: 2,
   minLength: 3,
   maxLength: 16,
@@ -24,10 +24,7 @@ const DEFAULT_PLAN_RULE: PlanRule = {
  * 구간은 바로 앞날·다음날이 출근일인 것만 본다 — 그래야 「토요일 하루만 빼고 쉰다」 같은 잘린 구간이 섞이지 않는다.
  * 구간 안의 출근일(가장자리 포함)은 연차로 메운다.
  */
-export function planLongBreaks(
-  calendar: HolidayCalendar,
-  rule: PlanRule = DEFAULT_PLAN_RULE,
-): LongBreak[] {
+export function planLongBreaks(calendar: HolidayCalendar): LongBreak[] {
   const groups = new Map<string, BreakOption[]>();
 
   // 1월 초 연휴가 전년 12월 말 주말에서 시작할 수 있어 일주일 앞에서부터 본다.
@@ -38,15 +35,15 @@ export function planLongBreaks(
     let restDays = 0;
     let anchor: CalendarDate | undefined;
 
-    for (let end = start, length = 1; length <= rule.maxLength; end = end.plusDays(1), length++) {
+    for (let end = start, length = 1; length <= RULE.maxLength; end = end.plusDays(1), length++) {
       if (calendar.isRestDay(end)) restDays++;
       else leaveDays.push(end);
-      if (leaveDays.length > rule.maxLeave) break;
+      if (leaveDays.length > RULE.maxLeave) break;
       if (!anchor && calendar.isWeekdayHolidayOfYear(end)) anchor = end;
 
       const closes = !calendar.isRestDay(end.plusDays(1));
       // 쉬는 날이 3일은 돼야 공휴일 덕을 본 연휴다 — 평범한 주말 + 연차는 뺀다.
-      if (closes && anchor && length >= rule.minLength && restDays >= rule.minLength) {
+      if (closes && anchor && length >= RULE.minLength && restDays >= RULE.minLength) {
         const options = groups.get(anchor.iso) ?? [];
         options.push(new BreakOption(start, end, [...leaveDays]));
         groups.set(anchor.iso, options);
@@ -56,7 +53,7 @@ export function planLongBreaks(
 
   return [...groups.values()]
     .map((options) => {
-      const kept = keepWorthwhile(options, rule.maxTies);
+      const kept = keepWorthwhile(options, RULE.maxTies);
       return new LongBreak(holidayNamesIn(calendar, kept[0]), kept);
     })
     .sort((a, b) => a.base.start.iso.localeCompare(b.base.start.iso));

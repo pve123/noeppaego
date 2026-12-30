@@ -1,8 +1,4 @@
-import { dateLabel } from "@/shared/kernel/travel-window";
-
-const DAY_MS = 86_400_000;
-const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"] as const;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+import { dateLabel, DAY_MS, ISO_DATE, WEEKDAY_LABELS } from "@/shared/kernel/travel-window";
 
 /**
  * 시간대 없는 달력 날짜(값 객체).

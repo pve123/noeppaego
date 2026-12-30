@@ -1,6 +1,8 @@
 /**
  * 기상청 예보 응답 해석(순수 함수) — 시간별 단기예보를 반나절로, 중기예보를 날짜로.
  */
+import { compactDate, DAY_MS } from "@/shared/kernel/travel-window";
+
 export type ShortItem = { category: string; fcstDate: string; fcstTime: string; fcstValue: string };
 export type MidLandItem = Record<string, string | number>;
 type HalfDayForecast = { rainChance: number; sky: string };
@@ -56,9 +58,14 @@ export function midHalfDays(item: MidLandItem, n: number): { am?: HalfDayForecas
 const SHORT_BASE_HOURS = [2, 5, 8, 11, 14, 17, 20, 23];
 /** 발표 뒤 API 에 올라오기까지 여유 */
 const PUBLISH_DELAY_MIN = 15;
+/** 중기예보는 올라오는 데 더 걸린다 */
+const MID_PUBLISH_DELAY_MIN = PUBLISH_DELAY_MIN * 2;
+/** 한국 시간은 UTC 보다 9시간 앞선다 */
+const KST_OFFSET_MS = 9 * 3_600_000;
 
-const kst = (now: Date) => new Date(now.getTime() + 9 * 3_600_000);
-const ymdOf = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
+/** 한국 시각을 UTC 칸에 담은 Date — getUTC…() 로 읽으면 한국 시각이 나온다 */
+const kst = (now: Date) => new Date(now.getTime() + KST_OFFSET_MS);
+const ymdOf = (d: Date) => compactDate(d.toISOString().slice(0, 10));
 
 /** 지금 받을 수 있는 가장 최근 단기예보 발표(KST) */
 export function latestShortBase(now: Date): { baseDate: string; baseTime: string } {
@@ -66,7 +73,7 @@ export function latestShortBase(now: Date): { baseDate: string; baseTime: string
   const minutes = t.getUTCHours() * 60 + t.getUTCMinutes();
   const hour = [...SHORT_BASE_HOURS].reverse().find((h) => h * 60 + PUBLISH_DELAY_MIN <= minutes);
   if (hour === undefined) {
-    const yesterday = new Date(t.getTime() - 86_400_000);
+    const yesterday = new Date(t.getTime() - DAY_MS);
     return { baseDate: ymdOf(yesterday), baseTime: "2300" };
   }
   return { baseDate: ymdOf(t), baseTime: `${String(hour).padStart(2, "0")}00` };
@@ -76,7 +83,7 @@ export function latestShortBase(now: Date): { baseDate: string; baseTime: string
 export function latestMidBase(now: Date): string {
   const t = kst(now);
   const minutes = t.getUTCHours() * 60 + t.getUTCMinutes();
-  if (minutes >= 18 * 60 + PUBLISH_DELAY_MIN * 2) return `${ymdOf(t)}1800`;
-  if (minutes >= 6 * 60 + PUBLISH_DELAY_MIN * 2) return `${ymdOf(t)}0600`;
-  return `${ymdOf(new Date(t.getTime() - 86_400_000))}1800`;
+  if (minutes >= 18 * 60 + MID_PUBLISH_DELAY_MIN) return `${ymdOf(t)}1800`;
+  if (minutes >= 6 * 60 + MID_PUBLISH_DELAY_MIN) return `${ymdOf(t)}0600`;
+  return `${ymdOf(new Date(t.getTime() - DAY_MS))}1800`;
 }
