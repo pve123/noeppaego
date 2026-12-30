@@ -25,7 +25,7 @@ async function fetchDriveMinutes(fromLat: number, fromLng: number, toLat: number
 
 /**
  * itinerary 의 DriveTimes 포트 구현.
- * 키가 없거나 실패하면 undefined — 화면은 직선 거리만 보여 준다.
+ * 키가 없거나 실패하면 undefined — 부르는 쪽이 직선 거리로 어림한 시간을 보여 준다.
  */
 export class KakaoDriveTimes {
   async minutes(from: Coordinate, to: Coordinate): Promise<number | undefined> {

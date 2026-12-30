@@ -15,7 +15,6 @@ export type Festival = {
   readonly end: string;
   readonly location: Coordinate;
   readonly region: Region;
-  readonly address: string;
   readonly imageUrl?: string;
 };
 

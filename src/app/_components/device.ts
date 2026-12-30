@@ -11,7 +11,8 @@ export const isAndroid = () => /Android/i.test(userAgent());
 export const isIOS = () =>
   /iPhone|iPad|iPod/i.test(userAgent()) || (/Macintosh/.test(userAgent()) && typeof navigator !== "undefined" && navigator.maxTouchPoints > 1);
 
-const APP_KEY = "ht_twa";
+/** 이 탭을 앱(TWA)으로 열었다는 표시를 두는 sessionStorage 키 — app-intro.tsx 의 첫 그림 스크립트도 같은 키를 쓴다 */
+export const TWA_SESSION_KEY = "ht_twa";
 
 /**
  * 앱(TWA)이나 홈 화면에 둔 웹앱으로 열었는지.
@@ -20,8 +21,8 @@ const APP_KEY = "ht_twa";
 export function inApp(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    if (document.referrer.startsWith("android-app://")) sessionStorage.setItem(APP_KEY, "1");
-    if (sessionStorage.getItem(APP_KEY) === "1") return true;
+    if (document.referrer.startsWith("android-app://")) sessionStorage.setItem(TWA_SESSION_KEY, "1");
+    if (sessionStorage.getItem(TWA_SESSION_KEY) === "1") return true;
   } catch {
     // 저장소가 막혀 있으면 화면 모드만 본다
   }

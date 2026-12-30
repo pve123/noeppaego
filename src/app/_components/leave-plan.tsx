@@ -3,7 +3,7 @@ import type { LeavePlanView } from "@/contexts/calendar";
 import { DayStrip } from "./day-strip";
 import { LeaveShare } from "./leave-share";
 import { RememberedLink } from "./remembered-link";
-import { leaveShareText, periodText } from "./leave-text";
+import { leaveShareText, periodText } from "./break-text";
 import { CHIP } from "./button-styles";
 
 /** 처음 고르는 남은 연차 — 많이들 남기는 수 */
@@ -82,7 +82,7 @@ export function LeavePlan({ year, plan }: { year: number; plan?: LeavePlanView }
                         <span className="font-display text-[18px]">{pick.title}</span>
                         <span className="flex gap-2 text-[14px] font-bold">
                           <span>{pick.option.length}일</span>
-                          {pick.option.leaveCount > 0 && <span className="text-muted">연차 {pick.option.leaveCount}개</span>}
+                          <span className="text-muted">연차 {pick.option.leaveCount}개</span>
                         </span>
                       </p>
                       <p className="mt-0.5 text-[13px] text-muted">{periodText(pick.option)}</p>

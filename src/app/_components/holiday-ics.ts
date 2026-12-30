@@ -1,4 +1,5 @@
 import type { BreakOptionView, LongBreakView } from "@/contexts/calendar";
+import { compactDateAfter } from "@/shared/kernel/travel-window";
 
 /**
  * 연휴 구독 캘린더(iCalendar, RFC 5545) — 연휴마다 하루 종일 일정 하나.
@@ -11,9 +12,9 @@ export function holidayCalendar(breaks: readonly LongBreakView[], origin: string
     "BEGIN:VEVENT",
     `UID:break-${b.key}@${host}`,
     `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${compact(b.base.startIso, 0)}`,
+    `DTSTART;VALUE=DATE:${compactDateAfter(b.base.startIso, 0)}`,
     // 하루 종일 일정의 끝날은 포함하지 않는다 — 마지막 날 다음 날로 적는다
-    `DTEND;VALUE=DATE:${compact(b.base.endIso, 1)}`,
+    `DTEND;VALUE=DATE:${compactDateAfter(b.base.endIso, 1)}`,
     `SUMMARY:${text(summaryOf(b))}`,
     `DESCRIPTION:${text(descriptionOf(b, origin))}`,
     `URL:${origin}/breaks/${b.key}`,
@@ -62,13 +63,6 @@ function descriptionOf(b: LongBreakView, origin: string): string {
 function howTo(o: BreakOptionView): string {
   if (o.leaveCount === 0) return `연차 없이 ${o.length}일 쉬어요.`;
   return `연차 ${o.leaveCount}개(${o.leaveLabels.join(", ")}) 쓰면 ${o.length}일 쉬어요.`;
-}
-
-/** `2026-12-25` + n일 → `20261226` */
-function compact(iso: string, plusDays: number): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + plusDays);
-  return d.toISOString().slice(0, 10).replaceAll("-", "");
 }
 
 /** TEXT 값 — 역슬래시, 쌍반점, 쉼표, 줄바꿈을 이스케이프한다 */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leaveShareText } from "./leave-text";
+import { leaveShareText } from "./break-text";
 
 describe("leaveShareText", () => {
   it("쓴 연차 수와 쉬는 날수를 화면 문장과 같은 말로 적는다", () => {

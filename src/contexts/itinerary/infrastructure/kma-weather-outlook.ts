@@ -1,6 +1,6 @@
 import "server-only";
 import { Coordinate } from "@/shared/kernel/coordinate";
-import { TravelWindow } from "@/shared/kernel/travel-window";
+import { compactDate, TravelWindow } from "@/shared/kernel/travel-window";
 import { midLandRegionOf, toGrid } from "@/shared/kma/kma-grid";
 import { fetchMidLand, fetchShortTerm } from "@/shared/kma/kma";
 import { latestMidBase, latestShortBase, midHalfDays, shortHalfDay, shortTemps } from "@/shared/kma/kma-forecast";
@@ -40,7 +40,7 @@ export class KmaWeatherOutlook implements WeatherOutlook {
     if (!result.ok) return [];
 
     return dates.map((date) => {
-      const ymd = date.replaceAll("-", "");
+      const ymd = compactDate(date);
       const temps = shortTemps(result.value, ymd);
       return {
         date,

@@ -16,7 +16,7 @@ export function BreakList({ breaks, nextYear }: { breaks: LongBreakView[]; nextY
           올해 남은 연휴가 없어요. {nextYear}년을 눌러 보세요.
         </p>
       ) : (
-        <MonthGroups breaks={coming} />
+        <BreakGrid breaks={coming} />
       )}
 
       {past.length > 0 && (
@@ -28,7 +28,7 @@ export function BreakList({ breaks, nextYear }: { breaks: LongBreakView[]; nextY
             </svg>
           </summary>
           <div className="opacity-75 transition-opacity hover:opacity-100">
-            <MonthGroups breaks={past} />
+            <BreakGrid breaks={past} />
           </div>
         </details>
       )}
@@ -37,7 +37,7 @@ export function BreakList({ breaks, nextYear }: { breaks: LongBreakView[]; nextY
 }
 
 /** 한 판으로 이어 놓는다 — 달마다 묶으면 연휴가 하나뿐인 달은 카드 하나만 덩그러니 남는다. 몇 월인지는 카드에 */
-function MonthGroups({ breaks }: { breaks: LongBreakView[] }) {
+function BreakGrid({ breaks }: { breaks: LongBreakView[] }) {
   return (
     <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {breaks.map((item) => (

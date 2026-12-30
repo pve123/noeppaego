@@ -1,6 +1,9 @@
-const DAY_MS = 86_400_000;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"] as const;
+/** 하루(ms) */
+export const DAY_MS = 86_400_000;
+/** 날짜 형식 YYYY-MM-DD */
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** 요일 이름 — 0 = 일요일 … 6 = 토요일 */
+export const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"] as const;
 
 const epochDay = (iso: string) =>
   Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY_MS;
@@ -9,6 +12,16 @@ const isoOfEpochDay = (day: number) => new Date(day * DAY_MS).toISOString().slic
 /** 화면용 `2026.12.25` — 앱 전체 날짜 형식(yyyy.MM.dd) */
 export function dotDate(iso: string): string {
   return iso.replaceAll("-", ".");
+}
+
+/** 바깥 API 에 넘기는 `20261225` */
+export function compactDate(iso: string): string {
+  return iso.replaceAll("-", "");
+}
+
+/** `2026-12-25` 에서 days 일 뒤를 `20261227` 꼴로 — 캘린더 일정의 끝날(다음 날 0시)을 적을 때 */
+export function compactDateAfter(iso: string, days: number): string {
+  return compactDate(isoOfEpochDay(epochDay(iso) + days));
 }
 
 /** 화면용 `2026.12.25(금)` */

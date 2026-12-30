@@ -22,7 +22,7 @@ export function weatherPreviewOf(value: string | undefined): WeatherPreview | un
 }
 
 /**
- * 로컬에서 날씨 화면을 보려고 쓰는 가짜 예보 — 기상청을 부르지 않고 연휴 모든 날에 날씨를 채운다.
+ * 로컬에서 날씨 화면을 보려고 쓰는 가짜 예보 — 기상청을 부르지 않고 일정 모든 날에 날씨를 채운다.
  * `WEATHER_PREVIEW=rain`(내내 비) · `mixed`(맑음·소나기·비가 섞인다). 조립 루트가 Vercel 에서는 쓰지 않는다.
  */
 export class PreviewWeatherOutlook implements WeatherOutlook {

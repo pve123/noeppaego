@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CrosshairIcon } from "./icons";
+import { KAKAO_APP_KEY } from "./kakao-key";
 
 export type MapPin = {
   id: string;
@@ -47,7 +48,12 @@ type MapLegendItem = {
 /** 핀 말풍선의 버튼 — href 면 새 창 링크, onClick 이면 앱 안에서 할 일(길찾기 앱 고르기 등) */
 type PinAction = { text: string; href?: string; onClick?: () => void };
 
-const APP_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
+/** 처음 지도를 만들 때의 축척(전국이 보이는 크기) — 곧바로 핀에 맞춰 다시 잡는다 */
+const INITIAL_LEVEL = 12;
+/** 모든 핀을 화면에 맞출 때 가장자리에 두는 여백(px) */
+const FIT_PADDING = 40;
+/** 타일을 다 받았다는 신호가 오지 않아도 이 시간이 지나면 덮개를 걷는다 */
+const READY_FALLBACK_MS = 3000;
 
 /** 넘기지 않았을 때의 빈 목록 — 렌더마다 새 배열(`= []`)을 만들면 지도 그리기가 끝없이 다시 돈다 */
 const NO_ROUTES: MapRoute[] = [];
@@ -88,7 +94,7 @@ export function KakaoMap({
   const container = useRef<HTMLDivElement>(null);
   /** 확대·축소·전체 보기 버튼이 쓰는 지도와 맞추기 함수 */
   const controls = useRef<{ zoom(delta: number): void; fit(): void }>(undefined);
-  const [failed, setFailed] = useState(!APP_KEY);
+  const [failed, setFailed] = useState(!KAKAO_APP_KEY);
   /** 지도를 다 그렸다 — 그 전에는 「지도를 그리는 중」을 덮어 둔다 */
   const [ready, setReady] = useState(false);
   /** 고른 번호표(badge). 없으면 전체 */
@@ -105,17 +111,17 @@ export function KakaoMap({
     const pins = shownPins;
     const routes = shownRoutes;
     const element = container.current;
-    if (!APP_KEY || !element || pins.length === 0) return;
+    if (!KAKAO_APP_KEY || !element || pins.length === 0) return;
     let cancelled = false;
     setReady(false);
     let observer: ResizeObserver | undefined;
 
-    loadSdk(APP_KEY)
+    loadSdk(KAKAO_APP_KEY)
       .then((kakao) => {
         if (cancelled || !container.current) return;
         const { maps } = kakao;
         container.current.innerHTML = ""; // 핀이 바뀌면(일차 바꾸기) 새로 그린다
-        const map = new maps.Map(container.current, { center: new maps.LatLng(pins[0].lat, pins[0].lng), level: 12 });
+        const map = new maps.Map(container.current, { center: new maps.LatLng(pins[0].lat, pins[0].lng), level: INITIAL_LEVEL });
         const bounds = new maps.LatLngBounds();
 
         // 선 — 흰 외곽선 위에 진한 색 선(흐린 지도 위에서 또렷하게). 핀보다 아래에 깔린다. 점선은 길이 아니라서 외곽선 없이 얇게
@@ -177,7 +183,7 @@ export function KakaoMap({
         // 상자 크기가 정해진 뒤, 그리고 크기가 바뀔 때마다 모든 핀이 보이게 다시 맞춘다
         const fit = () => {
           map.relayout();
-          if (pins.length > 1) map.setBounds(bounds, 40, 40, 40, 40);
+          if (pins.length > 1) map.setBounds(bounds, FIT_PADDING, FIT_PADDING, FIT_PADDING, FIT_PADDING);
           else {
             // 핀이 하나면 그 동네가 보이게 확대한다(처음 축척은 전국을 보는 크기)
             map.setLevel(SINGLE_PIN_LEVEL);
@@ -189,7 +195,7 @@ export function KakaoMap({
         controls.current = { zoom: (delta) => map.setLevel(map.getLevel() + delta, { animate: true }), fit };
         maps.event.addListener(map, "tilesloaded", () => !cancelled && setReady(true));
         // 타일 신호가 오지 않아도 덮개가 남아 있지 않게
-        setTimeout(() => !cancelled && setReady(true), 3000);
+        setTimeout(() => !cancelled && setReady(true), READY_FALLBACK_MS);
         requestAnimationFrame(fit);
         observer = new ResizeObserver(() => fit());
         observer.observe(container.current);
@@ -308,9 +314,10 @@ function MapControls({ onZoom, onFit }: { onZoom(delta: number): void; onFit(): 
   );
 }
 
-/** 시안의 스티커 모양 핀 — 번호만. 이름은 마우스를 올리면 보인다 */
+/** 주차 표지판 파랑 */
 const PARKING_BLUE = "#1d5fd6";
 
+/** 스티커 모양 핀 — 번호만. 이름은 마우스를 올리면 보인다 */
 function pinElement(pin: MapPin): HTMLElement {
   const badge = document.createElement("span");
   badge.textContent = pin.badge;
@@ -374,7 +381,7 @@ function bubbleElement(label: string, link: PinAction, close: () => void): HTMLE
   return box;
 }
 
-/** 실제 위치 점 — 핀이 비켜 앉아도 어디인지 남긴다 */
+/** 실제 위치 점 — 겹친 핀의 번호를 앞 핀에 모아 배지가 숨어도 자리는 남긴다 */
 function dotElement(pin: MapPin): HTMLElement {
   const dot = document.createElement("span");
   dot.style.cssText = `display:block;width:10px;height:10px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgb(34 34 59 / 0.35);background:${pin.parking ? PARKING_BLUE : TONE[pin.tone].bg}`;

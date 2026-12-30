@@ -7,6 +7,9 @@ class MemoryUsers implements UserRepository {
   async findOrCreateByKakaoId(): Promise<User> {
     throw new Error("쓰지 않음");
   }
+  async exists(id: string) {
+    return this.users.some((u) => u.id === id);
+  }
   async delete(id: string) {
     this.users = this.users.filter((u) => u.id !== id);
   }

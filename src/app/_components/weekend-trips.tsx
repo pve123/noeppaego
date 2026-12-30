@@ -1,6 +1,6 @@
 import { RememberedLink } from "./remembered-link";
 import type { LongBreakView } from "@/contexts/calendar";
-import { periodText } from "./leave-text";
+import { periodText } from "./break-text";
 
 const WHEN_LABEL = { this: "이번 주말", next: "다음 주말" } as const;
 

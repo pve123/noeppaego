@@ -1,14 +1,15 @@
-import { durationLabel, estimateDriveMinutes } from "@/shared/kernel/duration";
+import { durationLabel, estimateLocalDriveMinutes } from "@/shared/kernel/duration";
 import { rangeText } from "@/shared/kernel/korean";
 import { dateLabel, TravelWindow } from "@/shared/kernel/travel-window";
-import { CafeFinder, DriveTimes, Place, PlaceCatalog, PlaceIntros, PlaceKind, PlacePages, RestaurantFinder } from "../domain/place";
+import { CafeFinder, DriveTimes, LodgingPages, Place, PlaceCatalog, PlaceIntros, PlaceKind, RestaurantFinder } from "../domain/place";
 import { fittingMeals, hasPrefs, TripPrefs } from "../domain/preferences";
 import {
   draftTrip,
   fillMeals,
   fillStays,
   MAX_TRIP_DAYS,
-  Meal,
+  MealTime,
+  mealsOf,
   slotKeyOf,
   SlotTime,
   TripDay,
@@ -18,7 +19,7 @@ import { DayWeather, HalfDay, isWet, WeatherOutlook } from "../domain/weather";
 // ── 쿼리 ─────────────────────────────────────────────
 
 export type PlanItinerary = {
-  /** 연휴(YYYY-MM-DD) — 앞에서부터 최대 MAX_TRIP_DAYS 일을 짠다 */
+  /** 쉬는 기간(연휴나 주말, YYYY-MM-DD) — 앞에서부터 최대 MAX_TRIP_DAYS 일을 짠다 */
   start: string;
   end: string;
   /** 법정동 시·도-시·군·구(`41-480`) */
@@ -47,7 +48,7 @@ export type PlaceView = {
   category?: string;
   /** 축제 기간 — 「2026.10.31(토)부터 2026.12.31(목)까지」 */
   period?: string;
-  /** 한 줄 소개(관광공사 소개 첫 문장) — 일정에 고른 관광지·축제·숙소만 */
+  /** 한 줄 소개(관광공사 소개 첫 문장) — 일정에 고른 관광공사 장소만(카카오 식당·카페는 소개가 없다) */
   intro?: string;
   indoor: boolean;
 };
@@ -78,8 +79,6 @@ export type WeatherView = {
 
 export type DayView = {
   dayNumber: number;
-  /** YYYY-MM-DD — 날마다 취향을 받을 때 쓴다 */
-  date: string;
   dateLabel: string;
   /** 예보가 없는 날(10일 넘게 남음)은 undefined */
   weather?: WeatherView;
@@ -125,7 +124,7 @@ export async function planItinerary(
   cafes: CafeFinder,
   driveTimes: DriveTimes,
   outlook: WeatherOutlook,
-  pages: PlacePages,
+  pages: LodgingPages,
   intros: PlaceIntros,
 ): Promise<ItineraryView | undefined> {
   const window = TravelWindow.of(query.start, query.end);
@@ -152,8 +151,8 @@ export async function planItinerary(
     prefs,
   );
 
-  // 식사·카페 칸마다 근처 후보 — 못 먹는 음식은 뺀다(mealsOf 와 같은 순서)
-  const meals = draft.flatMap((d) => d.slots.filter((s): s is Meal => s.kind === "meal"));
+  // 식사·카페 칸마다 근처 후보 — 못 먹는 음식은 뺀다
+  const meals = mealsOf(draft);
   const candidates = await Promise.all(
     meals.map(async (meal) => {
       const found = await (meal.time === "cafe" ? cafes : restaurants).near(meal.near, MEAL_CANDIDATES);
@@ -169,14 +168,13 @@ export async function planItinerary(
 
   return {
     regionName,
-    customized: days.some((d) => d.slots.some((s) => (s.kind === "visit" || s.kind === "meal" || s.kind === "stay") && s.picked)),
+    customized: days.some((d) => d.slots.some((s) => s.kind !== "home" && s.picked === true)),
     tailored: hasPrefs(prefs),
     lengthLabel: dates.length === 1 ? "당일치기" : `${dates.length - 1}박 ${dates.length}일`,
     startLabel: dateLabel(dates[0]),
     endLabel: dateLabel(dates.at(-1)!),
     days: days.map((day, i) => ({
       dayNumber: i + 1,
-      date: day.date,
       dateLabel: dateLabel(day.date),
       weather: weatherView(weather.get(day.date)),
       slots: day.slots.map((slot, j) => {
@@ -202,20 +200,14 @@ export async function planItinerary(
               place: slot.choice && placeView(slot.choice, introOf.get(slot.choice.id)),
               picked: slot.picked,
               alternatives: slot.alternatives.map((p) => placeView(p)),
-              note: slot.choice
-                ? undefined
-                : slot.time === "cafe"
-                  ? "근처에 등록된 카페를 찾지 못했어요"
-                  : prefs.avoid?.length
-                    ? "못 먹는 음식을 빼니 근처에 맞는 식당이 없어요"
-                    : "근처에 등록된 식당을 찾지 못했어요",
+              note: slot.choice ? undefined : emptyMealNote(slot.time, Boolean(prefs.avoid?.length)),
             };
           case "stay":
             return {
               ...base,
               place: slot.choice && placeView(slot.choice, introOf.get(slot.choice.id)),
               picked: slot.picked,
-              alternatives: (slot.alternatives ?? []).map((p) => placeView(p)),
+              alternatives: slot.alternatives.map((p) => placeView(p)),
               note: slot.choice ? undefined : "이 지역에 등록된 숙소가 없어요",
             };
           case "home":
@@ -224,6 +216,13 @@ export async function planItinerary(
       }),
     })),
   };
+}
+
+/** 식사·카페 칸을 채우지 못했을 때 안내 */
+function emptyMealNote(time: MealTime, avoidsFood: boolean): string {
+  if (time === "cafe") return "근처에 등록된 카페를 찾지 못했어요";
+  if (avoidsFood) return "못 먹는 음식을 빼니 근처에 맞는 식당이 없어요";
+  return "근처에 등록된 식당을 찾지 못했어요";
 }
 
 function weatherView(day: DayWeather | undefined): WeatherView | undefined {
@@ -259,7 +258,7 @@ async function travelLabels(
           if (!leg) return undefined;
           const minutes =
             (await driveTimes.minutes(leg.from.location, leg.to.location)) ??
-            estimateDriveMinutes(leg.from.location.distanceKm(leg.to.location));
+            estimateLocalDriveMinutes(leg.from.location.distanceKm(leg.to.location));
           return `차로 ${durationLabel(minutes)}`;
         }),
       );
@@ -271,7 +270,7 @@ async function travelLabels(
  * 고른 숙소에 카카오맵 페이지를 붙인다 — 관광공사 숙소엔 별점·리뷰가 없어 식당처럼 「별점과 리뷰」로 보낸다.
  * 여러 밤이 같은 숙소면 한 번만 찾는다. 못 찾으면 버튼 없이 둔다.
  */
-async function withStayPage(days: TripDay[], pages: PlacePages): Promise<TripDay[]> {
+async function withStayPage(days: TripDay[], pages: LodgingPages): Promise<TripDay[]> {
   const stays = new Map(
     days.flatMap((d) => d.slots).flatMap((s) => (s.kind === "stay" && s.choice && !s.choice.url ? [[s.choice.id, s.choice] as const] : [])),
   );

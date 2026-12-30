@@ -27,7 +27,7 @@ import { KmaWeatherOutlook } from "./infrastructure/kma-weather-outlook";
 import { PreviewWeatherOutlook, weatherPreviewOf } from "./infrastructure/preview-weather-outlook";
 import { KakaoParkingFinder } from "./infrastructure/kakao-parking-finder";
 import { TourFacilityParking } from "./infrastructure/tour-facility-parking";
-import { KakaoPlacePages } from "./infrastructure/kakao-place-pages";
+import { KakaoLodgingPages } from "./infrastructure/kakao-lodging-pages";
 import { TourPlaceIntros } from "./infrastructure/tour-place-intros";
 import { KakaoCafeFinder, KakaoRestaurantFinder, TourCafeFinder, TourRestaurantFinder, WithTourPhotos } from "./infrastructure/restaurant-finders";
 import { TourPlaceCatalog } from "./infrastructure/tour-place-catalog";
@@ -41,7 +41,7 @@ const restaurants = process.env.KAKAO_REST_API_KEY
 const cafes = process.env.KAKAO_REST_API_KEY ? new WithTourPhotos(new KakaoCafeFinder(new TourCafeFinder())) : new TourCafeFinder();
 
 const driveTimes = new KakaoDriveTimes();
-const pages = new KakaoPlacePages();
+const pages = new KakaoLodgingPages();
 const intros = new TourPlaceIntros();
 
 const writer = new OpenAiTripWriter();
@@ -96,7 +96,7 @@ export async function saveItinerary(
   return save({ ...command, recipe }, saved, () => randomId(10));
 }
 
-/** 저장한 일정을 지금 정보로 다시 짠다 — 저장할 때와 같은 연휴·지역·취향·바꾼 칸. 짤 수 없게 됐으면 undefined */
+/** 저장한 일정을 지금 정보로 다시 짠다 — 저장할 때와 같은 기간(연휴·주말)·지역·취향·바꾼 칸. 짤 수 없게 됐으면 undefined */
 export const planSavedItinerary = (view: SavedItineraryView, today: string) =>
   planItinerary({
     start: view.breakStart,

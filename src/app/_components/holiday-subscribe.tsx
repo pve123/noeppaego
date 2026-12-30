@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { CalendarIcon, CheckIcon, CopyIcon } from "./icons";
 import { CHIP } from "./button-styles";
+import { useCopied } from "./use-copied";
 
 /** 구독 주소는 늘 운영 주소 — 캘린더 앱이 밖에서 받아 가야 해서 로컬 주소로는 구독할 수 없다 */
 const FEED = "https://noeppaego.com/holidays.ics";
@@ -14,7 +14,7 @@ const BUTTON = `${CHIP} w-full justify-center sm:w-auto`;
 
 /** 연휴 구독 캘린더 — 구글 캘린더, 애플 캘린더(아이폰·맥), 그 밖의 앱은 주소 복사 */
 export function HolidaySubscribe() {
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopied();
   return (
     <section
       aria-labelledby="holiday-subscribe-title"
@@ -39,15 +39,7 @@ export function HolidaySubscribe() {
         <button
           type="button"
           className={`${BUTTON} ${copied ? "bg-mint/20" : ""}`}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(FEED);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            } catch {
-              prompt("이 주소를 캘린더 앱에 구독으로 넣어 주세요", FEED);
-            }
-          }}
+          onClick={() => copy(FEED, "이 주소를 캘린더 앱에 구독으로 넣어 주세요")}
         >
           {copied ? <CheckIcon className="size-[18px]" /> : <CopyIcon className="size-[18px]" />}
           <span aria-live="polite">{copied ? "복사했어요" : "구독 주소 복사"}</span>

@@ -23,6 +23,3 @@ export class Coordinate {
     return new Coordinate(lat, lng);
   }
 }
-
-/** 출발지 기본값 — 서울시청 */
-export const SEOUL = new Coordinate(37.5665, 126.978);

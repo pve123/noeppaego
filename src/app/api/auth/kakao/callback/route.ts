@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { signInWithKakao } from "@/contexts/account";
 import { safeNext, startSession } from "@/shared/auth/session";
+import { appendQuery } from "@/shared/kernel/url";
 
 /** 카카오 로그인 마무리 — state 가 맞을 때만 코드를 바꾸고 세션을 연다 */
 export async function GET(request: NextRequest) {
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const next = safeNext(saved?.next);
-  const fail = () => NextResponse.redirect(new URL(`${next}${next.includes("?") ? "&" : "?"}login=failed`, request.nextUrl.origin));
+  const fail = () => NextResponse.redirect(new URL(appendQuery(next, "login=failed"), request.nextUrl.origin));
 
   const code = params.get("code");
   if (!saved || !code || params.get("state") !== saved.state) return fail();

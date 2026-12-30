@@ -207,35 +207,20 @@ function Group({
   hint,
   children,
   layout = "wrap",
-  small = false,
-  scroll = false,
 }: {
   title: string;
   hint?: string;
   children: ReactNode;
   layout?: "wrap" | "grid";
-  small?: boolean;
-  scroll?: boolean;
 }) {
   return (
     // fieldset 은 기본 최소 너비가 내용 폭이라 옆으로 미는 칩 줄이 카드 밖으로 넘친다 — min-w-0
-    <fieldset className={`min-w-0 ${small ? "mt-4" : ""}`}>
+    <fieldset className="min-w-0">
       <legend className="flex flex-wrap items-baseline gap-x-2">
-        <span className={`font-display ${small ? "text-[16px]" : "text-[19px]"}`}>{title}</span>
+        <span className="font-display text-[19px]">{title}</span>
         {hint && <span className="text-[13px] text-muted">{hint}</span>}
       </legend>
-      <div
-        className={`mt-2.5 ${
-          layout === "grid"
-            ? "grid grid-cols-3 gap-2"
-            : scroll
-              ? // 휴대폰은 옆으로 밀어 본다 — 칩이 줄을 넘겨 시트가 길어지지 않게
-                "no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-              : "flex flex-wrap gap-2"
-        }`}
-      >
-        {children}
-      </div>
+      <div className={`mt-2.5 ${layout === "grid" ? "grid grid-cols-3 gap-2" : "flex flex-wrap gap-2"}`}>{children}</div>
     </fieldset>
   );
 }
@@ -251,7 +236,6 @@ function Chip({
   name,
   value,
   defaultChecked,
-  disabled,
   tone = "yellow",
   children,
 }: {
@@ -259,15 +243,14 @@ function Chip({
   name: string;
   value: string;
   defaultChecked?: boolean;
-  disabled?: boolean;
   tone?: keyof typeof CHECKED_TONE;
   children: ReactNode;
 }) {
   return (
     <label
-      className={`relative inline-flex h-11 shrink-0 cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/15 bg-surface px-4 font-display text-[16px] transition-transform hover:-translate-y-0.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:disabled]:cursor-not-allowed has-[:disabled]:border-ink/25 has-[:disabled]:text-ink/35 has-[:disabled]:hover:translate-y-0 ${CHECKED_TONE[tone]}`}
+      className={`relative inline-flex h-11 shrink-0 cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/15 bg-surface px-4 font-display text-[16px] transition-transform hover:-translate-y-0.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 ${CHECKED_TONE[tone]}`}
     >
-      <input type={type} name={name} value={value} defaultChecked={defaultChecked} disabled={disabled} className="sr-only" />
+      <input type={type} name={name} value={value} defaultChecked={defaultChecked} className="sr-only" />
       {children}
     </label>
   );

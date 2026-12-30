@@ -6,12 +6,10 @@ import { CalendarDate, findLongBreak } from "@/contexts/calendar";
 import { forgetItinerariesOf, saveItinerary, toggleFavorite } from "@/contexts/itinerary";
 import { currentUserId, endSession, safeNext } from "@/shared/auth/session";
 import { PublicDataError } from "@/shared/public-data/public-data";
-import { parsePrefs } from "./_components/trip-prefs";
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const REGION_CODE = /^\d+(-\d+)?$/;
-const PICK_KEY = /^\d{4}-\d{2}-\d{2}-(?:morning|lunch|cafe|afternoon|dinner|evening|night)$/;
-const PICK_ID = /^[\w:.-]{1,80}$/;
+import { ISO_DATE } from "@/shared/kernel/travel-window";
+import { appendQuery } from "@/shared/kernel/url";
+import { cleanPicks, REGION_CODE } from "./_components/itinerary-href";
+import { parsePrefsQuery } from "./_components/trip-prefs";
 
 const loginFirst = (back: string) => redirect(`/api/auth/kakao?next=${encodeURIComponent(back)}`);
 
@@ -26,12 +24,6 @@ async function memberOrLogin(back: string): Promise<string> {
   return loginFirst(back);
 }
 
-/** 경로에 쿼리 하나를 붙인다 — `#save` 같은 조각은 뒤에 둔다 */
-const withQuery = (path: string, query: string) => {
-  const [beforeHash, hash] = path.split("#", 2);
-  return `${beforeHash}${beforeHash.includes("?") ? "&" : "?"}${query}${hash ? `#${hash}` : ""}`;
-};
-
 /** 일정 저장하고 공유하기 — 로그인한 사람만. 저장하면 공유 페이지로 간다 */
 export async function saveItineraryAction(form: FormData): Promise<void> {
   const start = String(form.get("start") ?? "");
@@ -41,14 +33,9 @@ export async function saveItineraryAction(form: FormData): Promise<void> {
 
   const userId = await memberOrLogin(back);
 
-  const picks: Record<string, string> = {};
-  for (const [k, v] of Object.entries(parseJson(form.get("picks")))) {
-    if (PICK_KEY.test(k) && typeof v === "string" && PICK_ID.test(v)) picks[k] = v;
-  }
-
+  const picks = cleanPicks(parseJson(form.get("picks")));
   // 여행 취향 — 일정 화면 주소의 취향 부분(`with=kids&pace=relaxed`)을 그대로 받아 같은 규칙으로 읽는다
-  const prefsParams = new URLSearchParams(String(form.get("prefs") ?? ""));
-  const prefs = parsePrefs(Object.fromEntries([...new Set(prefsParams.keys())].map((k) => [k, prefsParams.getAll(k)])));
+  const prefs = parsePrefsQuery(String(form.get("prefs") ?? ""));
 
   const today = CalendarDate.todayIn("Asia/Seoul", new Date());
   let id: string | undefined;
@@ -69,7 +56,7 @@ export async function saveItineraryAction(form: FormData): Promise<void> {
     // 저장할 때 일정을 다시 짜는데, 공공데이터가 잠깐 안 되면 기본 오류 화면 대신 일정으로 돌아가 알린다
     if (!(e instanceof PublicDataError)) throw e;
     console.warn(`[itinerary:save] 공공데이터 실패: ${e.failure}`);
-    redirect(withQuery(back, "save=failed"));
+    redirect(appendQuery(back, "save=failed"));
   }
   redirect(id ? `/t/${id}?saved=1` : back);
 }
@@ -81,7 +68,7 @@ export async function toggleFavoriteAction(form: FormData): Promise<void> {
   const userId = await memberOrLogin(back);
   const favorite = form.get("favorite") === "1";
   await toggleFavorite({ userId, itineraryId, favorite });
-  redirect(withQuery(back, `fav=${favorite ? "on" : "off"}`)); // 돌아가서 「찜했어요」 알림을 띄운다
+  redirect(appendQuery(back, `fav=${favorite ? "on" : "off"}`)); // 돌아가서 「찜했어요」 알림을 띄운다
 }
 
 /**

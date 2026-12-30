@@ -8,7 +8,7 @@ import { PublicDataError } from "@/shared/public-data/public-data";
 import { DayLegend, DayStrip } from "../../_components/day-strip";
 import { DestinationCard } from "../../_components/destination-card";
 import { KakaoMap, type MapPin } from "../../_components/kakao-map";
-import { LeaveLine, PeriodLine } from "../../_components/leave-text";
+import { LeaveLine, PeriodLine } from "../../_components/break-text";
 import { OriginSelect } from "../../_components/origin-select";
 import { PageBand } from "../../_components/page-band";
 import { ReachChips, reachLabel, reachQuery, widerThan } from "../../_components/reach-chips";
@@ -21,12 +21,12 @@ import { EMPTY_BOX } from "../../_components/empty-box";
 import { BrainMascot } from "../../_components/brain-mascot";
 import { BUTTON_MD, PRIMARY } from "../../_components/button-styles";
 import { breakLabel } from "@/shared/kernel/korean";
+import { ISO_DATE } from "@/shared/kernel/travel-window";
 
 export const metadata: Metadata = {
   title: "갈 곳 고르기 | 뇌빼고",
 };
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** 카드 머리 띠 색과 같은 순서 */
 const PIN_TONES: MapPin["tone"][] = ["yellow", "mint", "coral", "lavender"];
 /** 처음 그리는 선 수 — 더 많으면 출발지에서 뒤엉켜 읽을 수 없다 */
@@ -203,7 +203,7 @@ function EmptyDestinations({
     <div className={`mt-6 ${EMPTY_BOX}`}>
       <BrainMascot mood="puzzled" className="mx-auto mb-2 size-28" />
       <p className="font-display text-[22px] text-balance">
-        {wider && reachText ? `${reachText}에는 이 기간 축제가 없어요.` : "이 기간에 등록된 축제가 아직 없어요."}
+        {wider ? `${reachText}에는 이 기간 축제가 없어요.` : "이 기간에 등록된 축제가 아직 없어요."}
       </p>
       <p className="mt-2 text-muted">{wider ? "범위를 넓히면 갈 곳이 나올 수 있어요." : "날짜가 가까워지면 다시 확인해 주세요."}</p>
       {wider && (

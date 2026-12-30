@@ -6,7 +6,7 @@
  */
 type LodgingType = { readonly rank: number; readonly label: string; readonly tag?: "budget" };
 
-const BY_PREFIX: Record<string, LodgingType> = {
+const BY_CLASS_CODE: Record<string, LodgingType> = {
   AC0101: { rank: 0, label: "호텔" },
   AC0201: { rank: 0, label: "콘도·리조트" },
   AC0202: { rank: 0, label: "레지던스" },
@@ -21,4 +21,4 @@ const BY_PREFIX: Record<string, LodgingType> = {
 /** 모르는 분류(민박·게스트하우스·기타 등)는 가운데 순서, 이름은 「숙소」 */
 const UNKNOWN: LodgingType = { rank: 2, label: "숙소" };
 
-export const lodgingTypeOf = (code: string | undefined): LodgingType => BY_PREFIX[(code ?? "").slice(0, 6)] ?? UNKNOWN;
+export const lodgingTypeOf = (code: string | undefined): LodgingType => BY_CLASS_CODE[(code ?? "").slice(0, 6)] ?? UNKNOWN;

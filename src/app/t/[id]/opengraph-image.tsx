@@ -6,7 +6,7 @@ import { findSavedItinerary, planSavedItinerary } from "@/contexts/itinerary";
 import { rangeText, breakLabel } from "@/shared/kernel/korean";
 
 /**
- * 공유 링크 미리보기 이미지 — 카톡에 보냈을 때 어떤 일정인지 한눈에 보이게. 색·테두리는 사이트와 같다.
+ * 공유 링크 미리보기 이미지 — 카톡에 보냈을 때 어떤 일정인지 한눈에 보이게. 색은 지도 핀과 같은 남색·크림·노랑을 그림 안에 직접 적는다(사이트 CSS 를 쓸 수 없다).
  * 글꼴은 그림에 쓰는 글자만 Google Fonts 에서 잘라 받는다(한글 글꼴 전체는 수 MB).
  * 일정을 못 찾거나 글꼴을 못 받으면 사이트 기본 미리보기(og.png)를 대신 보낸다.
  */

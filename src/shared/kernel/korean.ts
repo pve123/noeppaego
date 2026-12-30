@@ -1,7 +1,8 @@
 /**
- * 화면 문구를 기호(·, ,, –) 대신 조사로 잇는 도구.
- * 받침은 마지막 한글 글자로 보고, 숫자로 끝나면 숫자 읽는 소리로 본다(「12.24(목)」은 「목」).
+ * 화면 문구 도구 — 기호(·, ,, –) 대신 조사로 잇기, 연휴와 주말 이름, 안내 문구.
  */
+
+/** 숫자를 읽는 소리에 받침이 있는가 */
 const DIGIT_HAS_BATCHIM: Record<string, boolean> = {
   "0": true, // 영
   "1": true, // 일
@@ -15,6 +16,7 @@ const DIGIT_HAS_BATCHIM: Record<string, boolean> = {
   "9": false, // 구
 };
 
+/** 받침은 마지막 한글 글자로 보고, 숫자로 끝나면 숫자 읽는 소리로 본다(「12.24(목)」은 「목」) */
 export function hasBatchim(word: string): boolean {
   for (let i = word.length - 1; i >= 0; i--) {
     const ch = word[i];

@@ -9,7 +9,6 @@ import { ParkingMark } from "./parking-sheet";
 
 export type MapDay = {
   dayNumber: number;
-  dateLabel: string;
   tone: MapPin["tone"];
   stops: { id: string; lat: number; lng: number; title: string; timeLabel: string }[];
 };

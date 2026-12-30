@@ -1,5 +1,5 @@
 import { Coordinate } from "@/shared/kernel/coordinate";
-import { estimateTripMinutes } from "@/shared/kernel/duration";
+import { estimateIntercityDriveMinutes } from "@/shared/kernel/duration";
 import { Festival, Region } from "./festival";
 import { NO_ROADS, type Roads } from "./roads";
 import { TravelWindow } from "@/shared/kernel/travel-window";
@@ -12,13 +12,13 @@ type Destination = {
   readonly distanceKm: number;
   /** 출발지에서 center 까지 차로 걸리는 시간(분). 도로 표에 없으면 직선 거리로 어림 */
   readonly driveMinutes: number;
-  /** 연휴와 오래 겹치는 순 */
+  /** 쉬는 기간과 오래 겹치는 순 */
   readonly festivals: readonly Festival[];
 };
 
 /**
  * 얼마나 멀리 갈지 — 차로 2시간·4시간·어디든. 칩마다 값이 고정이라 두 칩의 결과가 겹치지 않는다.
- * 고르지 않으면 연휴 길이에 맞는 것(recommendedReach)을 쓴다. 막히지 않으면 서울에서 강릉 약 3시간.
+ * 고르지 않으면 쉬는 날수에 맞는 것(recommendedReach)을 쓴다. 막히지 않으면 서울에서 강릉 약 3시간.
  */
 export type ReachPreference = "2h" | "4h" | "any";
 const REACH_MINUTES: Record<ReachPreference, number> = { "2h": 120, "4h": 240, any: Number.POSITIVE_INFINITY };
@@ -27,12 +27,15 @@ const LEGACY_REACH: Record<string, ReachPreference> = { near: "2h", far: "any" }
 
 export const reachMinutes = (preference: ReachPreference) => REACH_MINUTES[preference];
 
-/** 연휴 길이에 맞는 거리 — 이틀이면 2시간, 사흘이면 4시간, 나흘 이상이면 어디든 */
+/** 쉬는 날수에 맞는 거리 — 이틀(주말)이면 2시간, 사흘이면 4시간, 나흘 이상이면 어디든 */
 export const recommendedReach = (days: number): ReachPreference => (days <= 2 ? "2h" : days === 3 ? "4h" : "any");
 
-/** 주소 값 → 고른 거리. 모르는 값이면 undefined(연휴 길이에 맞게) */
-export const reachPreferenceOf = (value: unknown): ReachPreference | undefined =>
-  typeof value !== "string" ? undefined : Object.hasOwn(REACH_MINUTES, value) ? (value as ReachPreference) : Object.hasOwn(LEGACY_REACH, value) ? LEGACY_REACH[value] : undefined;
+/** 주소 값 → 고른 거리. 모르는 값이면 undefined(쉬는 날수에 맞게) */
+export function reachPreferenceOf(value: unknown): ReachPreference | undefined {
+  if (typeof value !== "string") return undefined;
+  if (Object.hasOwn(REACH_MINUTES, value)) return value as ReachPreference;
+  return Object.hasOwn(LEGACY_REACH, value) ? LEGACY_REACH[value] : undefined;
+}
 
 /**
  * 제주는 비행기·배라 차 시간으로 잴 수 없다 — 「어디든」을 고르고 사흘 이상일 때만 넣는다.
@@ -46,16 +49,14 @@ export const isJeju = (code: string) => code.split("-")[0] === JEJU_SIDO;
 const MIN_DISTANCE_KM = 20;
 
 /**
- * 연휴에 갈 만한 지역(도메인 서비스, 순수 함수).
- * 연휴와 겹치는 축제를 시·군·구로 묶고, 동네(MIN_DISTANCE_KM)보다 멀고 차로 갈 수 있는 시간 안에서
+ * 쉬는 기간(연휴나 주말)에 갈 만한 지역(도메인 서비스, 순수 함수).
+ * 그 기간과 겹치는 축제를 시·군·구로 묶고, 동네(MIN_DISTANCE_KM)보다 멀고 차로 갈 수 있는 시간 안에서
  * 축제가 많은 순 → 가까운 순으로 고른다.
  */
 export function recommendDestinations(
   festivals: readonly Festival[],
   window: TravelWindow,
   origin: Coordinate,
-  /** 몇 곳까지 — 기본은 조건에 맞는 곳 모두 */
-  limit = Number.POSITIVE_INFINITY,
   preference: ReachPreference = recommendedReach(window.days),
   /** 미리 계산한 차 경로 — 없으면 직선 거리로 어림한다 */
   roads: Roads = NO_ROADS,
@@ -70,7 +71,7 @@ export function recommendDestinations(
       const { code } = group[0].region;
       const center = roads.pointOf(code) ?? Coordinate.centerOf(group.map((f) => f.location));
       const distanceKm = origin.distanceKm(center);
-      return { region: group[0].region, center, distanceKm, driveMinutes: roads.minutesTo(code) ?? estimateTripMinutes(distanceKm), group };
+      return { region: group[0].region, center, distanceKm, driveMinutes: roads.minutesTo(code) ?? estimateIntercityDriveMinutes(distanceKm), group };
     })
     .map(({ group, ...rest }) => ({
       ...rest,
@@ -88,6 +89,5 @@ export function recommendDestinations(
         b.festivals.length - a.festivals.length ||
         a.distanceKm - b.distanceKm ||
         a.region.code.localeCompare(b.region.code),
-    )
-    .slice(0, limit);
+    );
 }

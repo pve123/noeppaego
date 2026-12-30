@@ -6,6 +6,7 @@ import { ParkingChip } from "./parking-sheet";
 import { PinIcon } from "./icons";
 import { useRouteChooser } from "./route-sheet";
 import { Sheet } from "./sheet";
+import { useCopied } from "./use-copied";
 
 /**
  * 카드 아래 주소 줄 — 📍 주소(한 줄, 넘치면 … · 누르면 전체) · 복사 · 지도 · 주차(좌표가 있을 때).
@@ -20,7 +21,7 @@ export function AddressBar({
   address: string;
   place?: { id: string; kind?: string; title: string; lat: number; lng: number; url?: string };
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopied();
   const [full, setFull] = useState(false);
   // 휴대폰은 아이콘만 들어가는 동그라미(누르는 자리는 32px), 넓은 화면은 글자 알약
   const pill =
@@ -41,15 +42,7 @@ export function AddressBar({
       </button>
       <button
         type="button"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(address);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-          } catch {
-            prompt("이 주소를 복사해 주세요", address);
-          }
-        }}
+        onClick={() => copy(address)}
         aria-label={copied ? "주소를 복사했어요" : "주소 복사"}
         className={`${pill} ${copied ? "border-ink/10 bg-mint text-ink" : "border-ink/25 bg-surface text-ink/75 hover:border-ink/30 hover:text-ink"}`}
       >
@@ -68,9 +61,7 @@ export function AddressBar({
           aria-label="카카오맵에서 이 주소 보기"
           className={`${pill} border-ink/25 bg-surface text-ink/75 hover:border-ink/30 hover:text-ink`}
         >
-          <svg viewBox="0 0 24 24" aria-hidden className="size-4 sm:hidden" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4zM9 4v14M15 6v14" />
-          </svg>
+          {MAP_ICON}
           <span className="hidden sm:inline">
             지도 <span aria-hidden className="ml-0.5">↗</span>
           </span>

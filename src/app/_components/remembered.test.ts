@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanPrefs, rememberOrigin, rememberPrefs, rememberedQuery, withQuery } from "./remembered";
+import { appendQuery } from "@/shared/kernel/url";
+import { cleanPrefs, rememberOrigin, rememberPrefs, rememberedQuery } from "./remembered";
 
 describe("기억한 선택", () => {
   beforeEach(() => {
@@ -14,7 +15,7 @@ describe("기억한 선택", () => {
 
   it("고른 출발 도시를 다음 주소에 붙인다", () => {
     rememberOrigin("busan");
-    expect(withQuery("/breaks/2027-01-09", rememberedQuery("origin"))).toBe("/breaks/2027-01-09?from=busan");
+    expect(appendQuery("/breaks/2027-01-09", rememberedQuery("origin"))).toBe("/breaks/2027-01-09?from=busan");
   });
 
   it("내 위치의 좌표는 기억하지 않고 앞서 고른 도시를 그대로 둔다", () => {
@@ -31,7 +32,7 @@ describe("기억한 선택", () => {
   });
 
   it("기억한 것이 없으면 주소를 그대로 둔다", () => {
-    expect(withQuery("/breaks/2027-01-09", rememberedQuery("origin"))).toBe("/breaks/2027-01-09");
+    expect(appendQuery("/breaks/2027-01-09", rememberedQuery("origin"))).toBe("/breaks/2027-01-09");
   });
 
   it("저장소를 못 쓰면 기억만 못 하고 넘어간다", () => {

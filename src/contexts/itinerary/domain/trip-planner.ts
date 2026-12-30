@@ -2,11 +2,13 @@ import { Coordinate } from "@/shared/kernel/coordinate";
 import { Place } from "./place";
 import { allowedSights, DessertTime, fittingSights, Pace, preferredStays, TripPrefs } from "./preferences";
 
-/** 연휴가 길어도 한 지역 일정은 2박 3일까지 — 그 이상은 한 지역에 머물기엔 길다. */
+/** 쉬는 날이 길어도 한 지역 일정은 2박 3일까지 — 그 이상은 한 지역에 머물기엔 길다. */
 export const MAX_TRIP_DAYS = 3;
 
 /** 방문 칸 — 오전·오후, 「꽉 차게」면 저녁 뒤 밤 산책 */
-type VisitTime = "morning" | "afternoon" | "evening";
+export type VisitTime = "morning" | "afternoon" | "evening";
+/** 식사 칸과 카페 칸 */
+export type MealTime = "lunch" | "cafe" | "dinner";
 
 type Visit = {
   readonly time: VisitTime;
@@ -21,7 +23,7 @@ type Visit = {
 };
 /** 식사 칸과 점심 뒤 카페 칸 — 근처에서 고르고 바꿀 후보를 두는 방식이 같다 */
 export type Meal = {
-  readonly time: "lunch" | "cafe" | "dinner";
+  readonly time: MealTime;
   readonly kind: "meal";
   /** 이 근처에서 먹는다 — 앞(없으면 뒤) 방문지 */
   readonly near: Coordinate;
@@ -39,7 +41,7 @@ type Stay = {
   /** 사용자가 고른 숙소 */
   readonly picked?: boolean;
   /** 바꿀 후보 — 같은 기준으로 그다음 숙소 */
-  readonly alternatives?: readonly Place[];
+  readonly alternatives: readonly Place[];
 };
 type Home = { readonly time: "home"; readonly kind: "home" };
 type Slot = Visit | Meal | Stay | Home;
@@ -71,21 +73,21 @@ export function layoutOf(dayIndex: number, totalDays: number, pace: Pace = "norm
   else times = ["morning", "lunch", "afternoon", "dinner", "night"];
 
   if (pace === "relaxed" && times.includes("morning")) times = times.filter((t) => t !== "afternoon");
-  if (pace === "packed" && times.includes("dinner")) times = insert(times, "evening", "after", "dinner");
+  if (pace === "packed" && times.includes("dinner")) times = insertAfter(times, "evening", "dinner");
   return withCafe(times, dessert);
 }
 
 function withCafe(times: SlotTime[], dessert: DessertTime): SlotTime[] {
   if (dessert === "none") return times;
   const at = dessert === "afterDinner" && times.includes("dinner") ? "dinner" : "lunch";
-  return insert(times, "cafe", "after", at);
+  return insertAfter(times, "cafe", at);
 }
 
-function insert(times: SlotTime[], time: SlotTime, where: "before" | "after", anchor: SlotTime): SlotTime[] {
+/** anchor 칸 바로 뒤에 time 칸을 끼운다 — anchor 가 없는 날은 그대로 */
+function insertAfter(times: SlotTime[], time: SlotTime, anchor: SlotTime): SlotTime[] {
   const i = times.indexOf(anchor);
   if (i < 0) return times;
-  const at = where === "before" ? i : i + 1;
-  return [...times.slice(0, at), time, ...times.slice(at)];
+  return [...times.slice(0, i + 1), time, ...times.slice(i + 1)];
 }
 
 /**
@@ -160,13 +162,13 @@ export function draftTrip(
       if (isVisitTime(time)) {
         const visit = visits.get(time);
         if (visit) slots.push(visit);
-      } else if (time === "lunch" || time === "cafe" || time === "dinner") {
+      } else if (isMealTime(time)) {
         const before = placesOf(times.slice(0, i)).at(-1);
         const after = placesOf(times.slice(i + 1))[0];
         const near = (before ?? after)?.location ?? lastVisit;
         if (near) slots.push({ time, kind: "meal", near, alternatives: [] });
       } else if (time === "night") {
-        if (lastVisit) slots.push({ time, kind: "stay", near: lastVisit });
+        if (lastVisit) slots.push({ time, kind: "stay", near: lastVisit, alternatives: [] });
       } else {
         slots.push({ time, kind: "home" });
       }
@@ -185,10 +187,7 @@ export function draftTrip(
       slot.kind === "visit"
         ? {
             ...slot,
-            alternatives: sortByDistance(
-              leftover,
-              slot.place.location,
-            ).slice(0, VISIT_ALTERNATIVES),
+            alternatives: sortByDistance(leftover, slot.place.location).slice(0, VISIT_ALTERNATIVES),
           }
         : slot,
     ),
@@ -213,50 +212,56 @@ export function fillMeals(
   alternatives = 2,
   picks: Picks = new Map(),
 ): TripDay[] {
+  // 칸 키 → 그 칸의 근처 후보. candidates 가 mealsOf 순서라 같은 순서로 짝짓는다
+  const keyOf = (day: TripDay, meal: Meal) => slotKeyOf(day.date, meal.time);
+  const mealKeys = days.flatMap((day) => day.slots.flatMap((slot) => (slot.kind === "meal" ? [keyOf(day, slot)] : [])));
+  const nearby = new Map(mealKeys.map((key, i) => [key, candidates[i] ?? []] as const));
+
   // 고른 식당이 제 칸 후보에 아직 있을 때만 예약한다 — 근처가 바뀌어 빠졌으면 다른 끼니가 써도 된다
-  let index = 0;
-  const reserved = new Set<string>();
-  for (const day of days) {
-    for (const slot of day.slots) {
-      if (slot.kind !== "meal") continue;
-      const pickedId = picks.get(slotKeyOf(day.date, slot.time));
-      if (pickedId && (candidates[index] ?? []).some((p) => p.id === pickedId)) reserved.add(pickedId);
-      index++;
-    }
-  }
+  const reserved = new Set(
+    mealKeys.flatMap((key) => {
+      const pickedId = picks.get(key);
+      return pickedId && nearby.get(key)!.some((p) => p.id === pickedId) ? [pickedId] : [];
+    }),
+  );
 
   // 관광지로 이미 넣은 곳은 식사·카페로 다시 고르지 않는다 — 관광공사 관광지와 카카오 카페가 같은 곳일 때가 있다
   const chosen = new Set<string>(days.flatMap((d) => d.slots).flatMap((s) => (s.kind === "visit" ? [s.place.title] : [])));
-  index = 0;
+  const isTaken = (p: Place) => chosen.has(p.id) || chosen.has(p.title);
+  /** 칸 키 → 그 칸을 고를 때 아직 남아 있던 후보 — 바꿀 후보를 여기서 뽑는다 */
+  const remaining = new Map<string, Place[]>();
+
   const filled = days.map((day) => {
     /** 이날 이미 고른 식사 메뉴 — 점심 해장국이면 저녁은 다른 메뉴부터 */
     const menus = new Set<string>();
     return {
       ...day,
       slots: day.slots.map((slot) => {
-        if (slot.kind !== "meal") return { slot };
-        const pickedId = picks.get(slotKeyOf(day.date, slot.time));
-        const fresh = byPreference(candidates[index++] ?? [], slot.near).filter((p) => !chosen.has(p.id) && !chosen.has(p.title));
-        const picked = fresh.find((p) => p.id === pickedId);
+        if (slot.kind !== "meal") return slot;
+        const key = keyOf(day, slot);
+        const fresh = byPreference(nearby.get(key)!, slot.near).filter((p) => !isTaken(p));
+        remaining.set(key, fresh);
+        const picked = fresh.find((p) => p.id === picks.get(key));
         const open = fresh.filter((p) => !reserved.has(p.id));
         const choice = picked ?? open.find((p) => !repeatsMenu(p, menus)) ?? open[0];
         if (choice) {
           chosen.add(choice.id).add(choice.title);
           if (choice.kind === "restaurant" && choice.category) menus.add(choice.category);
         }
-        return { slot: { ...slot, choice, picked: picked ? true : undefined }, fresh };
+        return { ...slot, choice, picked: picked ? true : undefined };
       }),
     };
   });
   // 바꿀 후보는 다른 끼니가 이미 쓰는 식당을 뺀다 — 고르면 그 끼니가 저절로 바뀌니까
   return filled.map((day) => ({
     ...day,
-    slots: day.slots.map(({ slot, fresh }) =>
-      slot.kind === "meal" && fresh
+    slots: day.slots.map((slot) =>
+      slot.kind === "meal"
         ? {
             ...slot,
-            alternatives: fresh
-              .filter((p) => !chosen.has(p.id) && !chosen.has(p.title) && !reserved.has(p.id))
+            alternatives: remaining
+              .get(keyOf(day, slot))!
+              .filter((p) => !isTaken(p) && !reserved.has(p.id))
               .slice(0, alternatives),
           }
         : slot,
@@ -308,6 +313,7 @@ function rankStays(lodgings: readonly Place[], from: Coordinate): Place[] {
 }
 
 const isVisitTime = (time: SlotTime): time is VisitTime => time === "morning" || time === "afternoon" || time === "evening";
+const isMealTime = (time: SlotTime): time is MealTime => time === "lunch" || time === "cafe" || time === "dinner";
 
 const firstFilled = <T>(...lists: T[][]): T[] => lists.find((l) => l.length > 0) ?? [];
 

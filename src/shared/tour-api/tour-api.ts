@@ -105,25 +105,28 @@ export async function fetchNearbyItems(
   return result;
 }
 
-/** 장소 소개(overview) — 거의 안 바뀌어 며칠 캐시한다. 소개가 비었으면 빈 문자열 */
-export async function fetchOverview(contentId: string): Promise<PublicDataResult<string>> {
+/**
+ * 장소 공통 정보(detailCommon2)에서 우리가 쓰는 두 칸 — 거의 안 바뀌어 며칠 캐시한다.
+ * 소개와 홈페이지가 같은 응답에 들어 있어 한 번만 부른다.
+ */
+async function fetchDetailCommon(contentId: string): Promise<PublicDataResult<{ overview: string; homepage: string }>> {
   "use cache";
-  const result = await requestItems<{ overview?: string }>("tour:overview", `${BASE}/detailCommon2`, { ...COMMON, contentId });
+  const result = await requestItems<{ overview?: string; homepage?: string }>("tour:detail", `${BASE}/detailCommon2`, { ...COMMON, contentId });
   cacheFor(result.ok, "days");
   if (!result.ok) return result;
-  return { ok: true, value: result.value[0]?.overview ?? "" };
+  return { ok: true, value: { overview: result.value[0]?.overview ?? "", homepage: result.value[0]?.homepage ?? "" } };
 }
 
-/**
- * 홈페이지 칸(detailCommon2 의 homepage) 그대로 — `<a href="…">` 처럼 태그가 섞여 온다. 없으면 빈 문자열.
- * 거의 안 바뀌어 며칠 캐시한다.
- */
+/** 장소 소개(overview). 소개가 비었으면 빈 문자열 */
+export async function fetchOverview(contentId: string): Promise<PublicDataResult<string>> {
+  const result = await fetchDetailCommon(contentId);
+  return result.ok ? { ok: true, value: result.value.overview } : result;
+}
+
+/** 홈페이지 칸 그대로 — `<a href="…">` 처럼 태그가 섞여 온다. 없으면 빈 문자열 */
 export async function fetchHomepage(contentId: string): Promise<PublicDataResult<string>> {
-  "use cache";
-  const result = await requestItems<{ homepage?: string }>("tour:homepage", `${BASE}/detailCommon2`, { ...COMMON, contentId });
-  cacheFor(result.ok, "days");
-  if (!result.ok) return result;
-  return { ok: true, value: result.value[0]?.homepage ?? "" };
+  const result = await fetchDetailCommon(contentId);
+  return result.ok ? { ok: true, value: result.value.homepage } : result;
 }
 
 /** 소개 정보(detailIntro2) 중 주차 칸 — 타입마다 이름이 다르다. 값에 `<br>` 같은 태그가 섞여 온다 */

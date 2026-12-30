@@ -6,10 +6,12 @@ import { connection } from "next/server";
 import { CalendarDate, findLongBreak, type LongBreakView } from "@/contexts/calendar";
 import { aiSummariesOn, daySummariesOf, planItinerary, type ItineraryView } from "@/contexts/itinerary";
 import { rangeText, breakLabel, openHoursNotice } from "@/shared/kernel/korean";
+import { ISO_DATE } from "@/shared/kernel/travel-window";
 import { PublicDataError } from "@/shared/public-data/public-data";
 import { currentUser } from "@/shared/auth/session";
 import { SaveBar, SaveCard } from "../../../_components/save-cta";
 import { DaySummary, DaySummarySkeleton, ItineraryDay } from "../../../_components/itinerary-day";
+import { itineraryHref, parsePicks, REGION_CODE, type Picks } from "../../../_components/itinerary-href";
 import { ItineraryMap } from "../../../_components/itinerary-map";
 import { mapDaysOf } from "../../../_components/map-days";
 import { Notice } from "../../../_components/notice";
@@ -28,30 +30,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const REGION_CODE = /^\d+(-\d+)?$/;
-
-/** 바꾼 칸 `2026-12-25-lunch~kakao:123` — 칸 키와 장소 id */
-const PICK = /^(\d{4}-\d{2}-\d{2}-(?:morning|lunch|cafe|afternoon|dinner|evening|night))~([\w:.-]{1,80})$/;
-
-function parsePicks(raw: string | string[] | undefined): Record<string, string> {
-  const picks: Record<string, string> = {};
-  for (const value of [raw ?? []].flat()) {
-    const m = PICK.exec(value);
-    if (m) picks[m[1]] = m[2];
-  }
-  return picks;
+/** 칸 하나를 바꾼(placeId 가 없으면 되돌린) 뒤의 바꾼 칸들 — 다른 칸에서 바꾼 것은 그대로 둔다 */
+function picksAfterChange(picks: Picks, slotKey: string, placeId?: string): Picks {
+  const others = Object.fromEntries(Object.entries(picks).filter(([key]) => key !== slotKey));
+  return placeId ? { ...others, [slotKey]: placeId } : others;
 }
-
-/** 칸 하나를 바꾼(placeId 가 없으면 되돌린) 주소 — 다른 칸에서 바꾼 것과 여행 취향은 그대로 둔다 */
-function hrefWith(base: string, prefsQuery: [string, string][], picks: Record<string, string>, slotKey: string, placeId?: string): string {
-  const next = { ...picks };
-  if (placeId) next[slotKey] = placeId;
-  else delete next[slotKey];
-  const query = new URLSearchParams([...prefsQuery, ...Object.entries(next).map(([k, v]): [string, string] => ["pick", `${k}~${v}`])]);
-  return query.size > 0 ? `${base}?${query}` : base;
-}
-
 
 export default function ItineraryPage({ params, searchParams }: PageProps<"/breaks/[start]/[region]">) {
   return (
@@ -100,8 +83,8 @@ async function Itinerary({ params, searchParams }: PageProps<"/breaks/[start]/[r
   if (!plan) notFound();
 
   const loggedIn = Boolean(await currentUser());
-  const prefsOnly = prefsQuery.length > 0 ? `${base}?${new URLSearchParams(prefsQuery)}` : base;
-  const saveTarget = { start, region, picks, prefs: new URLSearchParams(prefsQuery).toString(), here: hrefWith(base, prefsQuery, picks, "") };
+  const prefsOnly = itineraryHref(base, prefsQuery, {});
+  const saveTarget = { start, region, picks, prefs: new URLSearchParams(prefsQuery).toString(), here: itineraryHref(base, prefsQuery, picks) };
 
   // 소개 글은 기다리지 않는다 — 날마다 Suspense 로 늦게 채운다(호출은 한 번).
   // 사용자가 바꾸거나 취향을 고른 일정에는 붙이지 않는다 — 바꿀 때마다 부르면 조합 수만큼 비용이 는다.
@@ -154,7 +137,7 @@ async function Itinerary({ params, searchParams }: PageProps<"/breaks/[start]/[r
               {ai ? "직접 바꾼 칸이 있어요. 바꾼 일정에는 AI 소개가 붙지 않아요." : "직접 바꾼 칸이 있어요."}
             </Notice>
           )}
-          {/* 카카오 장소 정보에는 영업시간이 없다 — 연휴엔 쉬는 곳이 많아 가기 전에 확인하게 한 번 알린다.
+          {/* 카카오 장소 정보에는 영업시간이 없다 — 가기 전에 확인하게 한 번 알린다(연휴면 쉬는 곳이 많다는 까닭을 붙인다).
               날씨 안내와 한 상자에 둬 1일차가 덜 밀리게 한다 */}
           <Notice>
             <span className="block">{openHoursNotice(longBreak.kind === "weekend")}</span>
@@ -168,7 +151,7 @@ async function Itinerary({ params, searchParams }: PageProps<"/breaks/[start]/[r
               key={day.dayNumber}
               dayCount={plan.days.length}
               day={day}
-              hrefFor={(slotKey, placeId) => hrefWith(base, prefsQuery, picks, slotKey, placeId)}
+              hrefFor={(slotKey, placeId) => itineraryHref(base, prefsQuery, picksAfterChange(picks, slotKey, placeId))}
               summary={
                 ai && (
                   <Suspense fallback={<DaySummarySkeleton />}>

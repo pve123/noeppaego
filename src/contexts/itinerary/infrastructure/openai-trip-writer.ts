@@ -36,7 +36,7 @@ const OUTPUT_SCHEMA = {
 } as const;
 
 /**
- * OpenAI 로 하루 소개 글을 쓴다. 같은 일정(지역·장소 목록)은 하루 캐시 — 입력이 실제 연휴 × 추천 지역으로
+ * OpenAI 로 하루 소개 글을 쓴다. 같은 일정(지역·장소 목록)은 하루 캐시 — 입력이 실제 연휴·주말 × 추천 지역으로
  * 정해져 있어, 주소를 마구 바꿔도 하루 호출 수가 그 조합 수를 넘지 않는다.
  * 실패는 던지지 않고 null(캐시 경계를 넘으면 에러 정보가 사라진다), 몇 분만 캐시한다.
  */
@@ -53,7 +53,7 @@ async function writeSummaries(regionName: string, outlineJson: string): Promise<
       model: MODEL,
       instructions: SYSTEM,
       input: `지역: ${regionName}\n일정(JSON): ${outlineJson}`,
-      // 요청할 때 TPM 이 이 값까지 미리 잡힌다 — 하루 2~3문장 × 열흘이어도 4천이면 넉넉하다.
+      // 요청할 때 TPM 이 이 값까지 미리 잡힌다 — 하루 2~3문장 × 사흘(MAX_TRIP_DAYS)이라 4천이면 넉넉하다.
       max_output_tokens: 4000,
       // 짧은 글쓰기라 깊게 생각할 일이 없다.
       reasoning: { effort: "low" },
