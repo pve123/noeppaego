@@ -21,12 +21,12 @@ import { EMPTY_BOX } from "../../_components/empty-box";
 import { BrainMascot } from "../../_components/brain-mascot";
 import { BUTTON_MD, PRIMARY } from "../../_components/button-styles";
 import { breakLabel } from "@/shared/kernel/korean";
+import { ISO_DATE } from "@/shared/kernel/travel-window";
 
 export const metadata: Metadata = {
   title: "갈 곳 고르기 | 뇌빼고",
 };
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** 카드 머리 띠 색과 같은 순서 */
 const PIN_TONES: MapPin["tone"][] = ["yellow", "mint", "coral", "lavender"];
 /** 처음 그리는 선 수 — 더 많으면 출발지에서 뒤엉켜 읽을 수 없다 */

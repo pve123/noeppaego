@@ -8,6 +8,7 @@ import { currentUserId } from "@/shared/auth/session";
 import { rangeText, breakLabel, isWeekendTitle, openHoursNotice } from "@/shared/kernel/korean";
 import { toggleFavoriteAction } from "../../actions";
 import { DaySummary, DaySummarySkeleton, ItineraryDay } from "../../_components/itinerary-day";
+import { itineraryHref } from "../../_components/itinerary-href";
 import { ItineraryMap } from "../../_components/itinerary-map";
 import { mapDaysOf } from "../../_components/map-days";
 import { BAND_BUTTON, BAND_LINE, BAND_OUTLINE, BAND_ROW } from "../../_components/band-button";
@@ -75,11 +76,7 @@ async function Shared({ params }: Pick<PageProps<"/t/[id]">, "params">) {
   const summaries = daySummariesOf(plan);
   const share = shareTextOf(view);
   // 다시 짜기 — 저장할 때의 여행 취향과 바꾼 칸을 그대로 이어 간다
-  const replanQuery = new URLSearchParams([
-    ...prefsEntries(view.prefs ?? {}),
-    ...Object.entries(view.picks).map(([k, v]): [string, string] => ["pick", `${k}~${v}`]),
-  ]);
-  const replan = `/breaks/${view.breakStart}/${view.regionCode}${replanQuery.size > 0 ? `?${replanQuery}` : ""}`;
+  const replan = itineraryHref(`/breaks/${view.breakStart}/${view.regionCode}`, prefsEntries(view.prefs ?? {}), view.picks);
   const mapDays = mapDaysOf(plan.days);
 
   return (

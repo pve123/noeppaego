@@ -4,6 +4,7 @@
  * 일정 화면(서버)과 취향 시트(클라이언트)가 같이 쓴다. 기본값은 주소에 남기지 않는다.
  */
 import type { Companion, DessertTime, FoodAvoid, Interest, Pace, TripPrefs } from "@/contexts/itinerary";
+import { ISO_DATE } from "@/shared/kernel/travel-window";
 
 export type Option<T extends string> = { readonly value: T; readonly emoji: string; readonly label: string; readonly hint?: string };
 
@@ -45,7 +46,6 @@ const LEGACY_DESSERT: Record<string, DessertTime> = { beforeLunch: "afterLunch",
 
 export const DEFAULT_DESSERT: DessertTime = "afterLunch";
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const oneOf = <T extends string>(options: readonly Option<T>[], value: string | undefined): T | undefined =>
   options.find((o) => o.value === value)?.value;
 
@@ -57,6 +57,12 @@ const undated = (raw: string) => {
   const [date, value] = raw.split("~");
   return value !== undefined && ISO_DATE.test(date) ? value : raw;
 };
+
+/** 주소의 취향 부분(`with=kids&pace=relaxed`) → 취향 */
+export function parsePrefsQuery(query: string): TripPrefs {
+  const params = new URLSearchParams(query);
+  return parsePrefs(Object.fromEntries([...new Set(params.keys())].map((key) => [key, params.getAll(key)])));
+}
 
 /** 주소 값 → 취향. 모르는 값은 버린다 */
 export function parsePrefs(query: Query): TripPrefs {

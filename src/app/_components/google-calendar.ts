@@ -1,3 +1,5 @@
+import { compactDateAfter } from "@/shared/kernel/travel-window";
+
 export type CalendarTrip = {
   /** 「경기도 파주시 2박 3일 · 성탄절 연휴」 */
   title: string;
@@ -27,16 +29,9 @@ export function googleCalendarUrl(trip: CalendarTrip): string {
     action: "TEMPLATE",
     text: trip.title,
     // 하루 종일 일정은 끝날을 하루 뒤(포함하지 않음)로 적는다
-    dates: `${compact(trip.startIso, 0)}/${compact(trip.startIso, trip.days.length)}`,
+    dates: `${compactDateAfter(trip.startIso, 0)}/${compactDateAfter(trip.startIso, trip.days.length)}`,
     details,
     location: trip.regionName,
   });
   return `https://calendar.google.com/calendar/render?${query}`;
-}
-
-/** `2026-12-25` + n일 → `20261227` */
-function compact(iso: string, plusDays: number): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + plusDays);
-  return d.toISOString().slice(0, 10).replaceAll("-", "");
 }

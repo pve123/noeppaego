@@ -19,6 +19,11 @@ export function compactDate(iso: string): string {
   return iso.replaceAll("-", "");
 }
 
+/** `2026-12-25` 에서 days 일 뒤를 `20261227` 꼴로 — 캘린더 일정의 끝날(다음 날 0시)을 적을 때 */
+export function compactDateAfter(iso: string, days: number): string {
+  return compactDate(isoOfEpochDay(epochDay(iso) + days));
+}
+
 /** 화면용 `2026.12.25(금)` */
 export function dateLabel(iso: string): string {
   const weekday = WEEKDAY_LABELS[new Date(epochDay(iso) * DAY_MS).getUTCDay()];
