@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/shared/db/client";
 import { favorites, savedItineraries } from "@/shared/db/schema";
-import { FavoriteEntry, SavedItinerary, SavedItineraryRepository } from "../domain/saved-itinerary";
+import { SavedItinerary, SavedItineraryRepository } from "../domain/saved-itinerary";
 
 type Row = typeof savedItineraries.$inferSelect;
 
@@ -50,15 +50,15 @@ export class DrizzleSavedItineraryRepository implements SavedItineraryRepository
     return Boolean(row);
   }
 
-  async listFavorites(userId: string): Promise<FavoriteEntry[]> {
+  async listFavorites(userId: string): Promise<SavedItinerary[]> {
     const rows = await db()
-      .select({ it: savedItineraries, favoritedAt: favorites.createdAt })
+      .select({ it: savedItineraries })
       .from(favorites)
       .innerJoin(savedItineraries, eq(favorites.itineraryId, savedItineraries.id))
       .where(eq(favorites.userId, userId))
       .orderBy(desc(favorites.createdAt))
       .limit(100);
-    return rows.map((r) => ({ itinerary: toDomain(r.it), favoritedAt: r.favoritedAt }));
+    return rows.map((r) => toDomain(r.it));
   }
 
   async deleteAllOf(userId: string): Promise<void> {

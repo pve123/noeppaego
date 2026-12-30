@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FavoriteEntry, MAX_RECIPE_BYTES, SavedItinerary, SavedItineraryRepository } from "../domain/saved-itinerary";
+import { MAX_RECIPE_BYTES, SavedItinerary, SavedItineraryRepository } from "../domain/saved-itinerary";
 import { findSavedItinerary, forgetItinerariesOf, ItineraryRecipe, listFavorites, saveItinerary, toggleFavorite } from "./saved-itineraries";
 
 class MemoryRepository implements SavedItineraryRepository {
@@ -21,11 +21,11 @@ class MemoryRepository implements SavedItineraryRepository {
   async isFavorite(userId: string, itineraryId: string) {
     return this.favs.some((f) => f.userId === userId && f.itineraryId === itineraryId);
   }
-  async listFavorites(userId: string): Promise<FavoriteEntry[]> {
+  async listFavorites(userId: string): Promise<SavedItinerary[]> {
     return this.favs
       .filter((f) => f.userId === userId)
       .sort((a, b) => b.at - a.at)
-      .map((f) => ({ itinerary: this.items.get(f.itineraryId)!, favoritedAt: new Date(f.at) }));
+      .map((f) => this.items.get(f.itineraryId)!);
   }
   async deleteAllOf(userId: string) {
     const mine = new Set([...this.items.values()].filter((it) => it.ownerId === userId).map((it) => it.id));

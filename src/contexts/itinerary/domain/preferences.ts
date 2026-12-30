@@ -1,4 +1,5 @@
 import type { Place, PlaceTag } from "./place";
+import type { MealTime, VisitTime } from "./trip-planner";
 
 /** 누구와 가는지 */
 export type Companion = "solo" | "couple" | "friends" | "kids" | "parents";
@@ -62,7 +63,7 @@ const has = (place: Place, tags: readonly PlaceTag[]) => tags.some((t) => place.
  * 볼거리 점수 — 관심사 2, 동행이 반기는 곳 1, 밤 칸에 맞는 곳 1. undefined 면 빼고 싶은 곳.
  * 쇼핑·시장은 쇼핑을 고른 사람에게만 넣는다.
  */
-function visitScore(place: Place, prefs: TripPrefs, time: "morning" | "afternoon" | "evening"): number | undefined {
+function visitScore(place: Place, prefs: TripPrefs, time: VisitTime): number | undefined {
   const companion = prefs.companion && COMPANION_TAGS[prefs.companion];
   if (companion && has(place, companion.skips)) return undefined;
   if (has(place, ["shopping"]) && !prefs.interests?.includes("shopping")) return undefined;
@@ -73,7 +74,7 @@ function visitScore(place: Place, prefs: TripPrefs, time: "morning" | "afternoon
 }
 
 /** 취향에 맞는 볼거리 — 뺄 곳을 빼고 점수가 가장 높은 곳들. 다 빠지면 빼기 전 목록 */
-export function fittingSights(places: readonly Place[], prefs: TripPrefs, time: "morning" | "afternoon" | "evening"): Place[] {
+export function fittingSights(places: readonly Place[], prefs: TripPrefs, time: VisitTime): Place[] {
   const scored = places.flatMap((p) => {
     const score = visitScore(p, prefs, time);
     return score === undefined ? [] : [{ p, score }];
@@ -89,14 +90,13 @@ export const allowedSights = (places: readonly Place[], prefs: TripPrefs): Place
 
 // ── 식사 ───────────────────────────────────────────────
 
-const AVOID_TAG: Record<FoodAvoid, PlaceTag> = { seafood: "seafood", meat: "meat", spicy: "spicy" };
-
 /**
  * 식사 칸 후보에서 못 먹는 음식을 꼭 뺀다(다 빠지면 그 칸은 빈다). 카페 칸은 그대로.
+ * 못 먹는 음식 이름(FoodAvoid)은 장소 성격(PlaceTag) 이름과 같아 그대로 견준다.
  */
-export function fittingMeals(places: readonly Place[], time: "lunch" | "cafe" | "dinner", prefs: TripPrefs): Place[] {
+export function fittingMeals(places: readonly Place[], time: MealTime, prefs: TripPrefs): Place[] {
   if (time === "cafe") return [...places];
-  const avoid = (prefs.avoid ?? []).map((a) => AVOID_TAG[a]);
+  const avoid: readonly FoodAvoid[] = prefs.avoid ?? [];
   return places.filter((p) => !has(p, avoid));
 }
 

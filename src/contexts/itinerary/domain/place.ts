@@ -58,7 +58,7 @@ export interface PlaceCatalog {
   lodgingsIn(regionCode: string): Promise<Place[]>;
 }
 
-/** 포트 — 좌표 근처 식당, 가까운 순 */
+/** 포트 — 좌표 근처 식당, 먼저 고를 순서(많이 찾는 순) */
 export interface RestaurantFinder {
   near(at: Coordinate, limit: number): Promise<Place[]>;
 }
@@ -73,8 +73,8 @@ export interface PlaceIntros {
   introOf(place: Place): Promise<string | undefined>;
 }
 
-/** 포트 — 장소의 카카오맵 페이지(별점·리뷰를 보는 곳). 같은 곳을 못 찾으면 undefined */
-export interface PlacePages {
+/** 포트 — 숙소의 카카오맵 페이지(별점·리뷰를 보는 곳). 숙소만 찾는다. 같은 곳을 못 찾으면 undefined */
+export interface LodgingPages {
   kakaoPageOf(place: Place): Promise<string | undefined>;
 }
 
@@ -87,7 +87,6 @@ export type ParkingLot = {
   readonly distanceM: number;
 };
 
-/** 시설 자체 주차 안내 — 「가능(소형 150대)」처럼 기관이 적은 글 그대로 */
 /**
  * 장소 자체 주차 안내. general 이면 관광공사가 적은 글이 아니라 우리가 쓴 일반 안내(축제 등)다.
  * homepage 는 더 정확한 안내가 있는 곳(축제 홈페이지).

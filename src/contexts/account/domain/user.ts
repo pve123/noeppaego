@@ -7,6 +7,8 @@ export type User = {
 /** 포트 — 처음 로그인하면 만든다 */
 export interface UserRepository {
   findOrCreateByKakaoId(kakaoId: number): Promise<User>;
+  /** 아직 있는 계정인가 — 탈퇴했으면 false */
+  exists(id: string): Promise<boolean>;
   /** 탈퇴 — 없으면 아무 일도 하지 않는다 */
   delete(id: string): Promise<void>;
 }

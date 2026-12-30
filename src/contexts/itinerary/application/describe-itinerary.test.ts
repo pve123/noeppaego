@@ -12,7 +12,6 @@ const plan: ItineraryView = {
   endLabel: "12.27(일)",
   days: [1, 2].map((dayNumber) => ({
     dayNumber,
-    date: `2026-12-2${5 + dayNumber}`,
     dateLabel: `12.2${5 + dayNumber}`,
     slots: [
       {

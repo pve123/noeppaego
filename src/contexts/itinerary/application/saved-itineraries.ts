@@ -4,13 +4,14 @@ import { assertRecipeSize, SAVED_ID, SavedItineraryRepository } from "../domain/
 import type { TripPrefs } from "../domain/preferences";
 
 /**
- * 저장하는 내용 — 일정을 다시 짤 재료(연휴 끝날·여행 취향)와 목록·미리보기에 쓰는 제목뿐이다.
+ * 저장하는 내용 — 일정을 다시 짤 재료(연휴나 주말의 끝날·여행 취향)와 목록·미리보기에 쓰는 제목뿐이다.
  * 장소는 저장하지 않고 열 때마다 다시 짠다. 카카오 장소 정보는 임시 캐시 말고는 보관하면 안 되기 때문이다.
  * 제목(지역 이름·기간)은 관광공사 지역 이름과 우리가 계산한 날짜라 남겨도 된다.
  */
 export type ItineraryRecipe = {
+  /** 공휴일 이름(「성탄절」)이나 주말 이름(「1월 둘째 주말」) */
   breakTitle: string;
-  /** 연휴 끝날(YYYY-MM-DD) — 일정을 다시 짤 때 쓴다 */
+  /** 연휴나 주말의 끝날(YYYY-MM-DD) — 일정을 다시 짤 때 쓴다 */
   breakEnd: string;
   regionName: string;
   /** 「2박 3일」 */
@@ -119,7 +120,7 @@ type FavoriteView = {
 };
 
 export async function listFavorites(userId: string, repository: SavedItineraryRepository): Promise<FavoriteView[]> {
-  return (await repository.listFavorites(userId)).map(({ itinerary }) => {
+  return (await repository.listFavorites(userId)).map((itinerary) => {
     const { breakTitle, regionName, lengthLabel, startLabel, endLabel } = recipeOf(itinerary.recipe);
     return {
       id: itinerary.id,

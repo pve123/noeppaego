@@ -134,7 +134,7 @@ async function searchKakaoPlaces(
   return result.ok ? { ok: true, places: result.data.documents } : { ok: false };
 }
 
-/** 많이 찾는 곳이 이보다 적으면 가까운 곳으로 채운다 — 고를 곳 하나 + 바꿀 후보 둘 + 여유 하나 */
+/** 많이 찾는 곳이 이보다 적으면 가까운 곳으로 채운다 — 고를 곳 하나 + 바꿀 후보 셋(MEAL_ALTERNATIVES) */
 const ENOUGH = 4;
 
 /**

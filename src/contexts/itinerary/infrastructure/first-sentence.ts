@@ -4,6 +4,8 @@
  * 소개에는 <br>·&nbsp; 같은 HTML 이 섞여 온다.
  */
 const INTRO_MAX = 200;
+/** 띄어쓰기에서 자르면 이 비율보다 짧아질 때는 글자 수대로 자른다 — 너무 짧게 끊기지 않게 */
+const MIN_KEPT_RATIO = 0.6;
 
 export function firstSentence(overview: string, max = INTRO_MAX): string | undefined {
   const text = overview
@@ -18,5 +20,5 @@ export function firstSentence(overview: string, max = INTRO_MAX): string | undef
   if ([...first].length <= max) return first;
   const cut = [...first].slice(0, max).join("");
   const space = cut.lastIndexOf(" ");
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,，·\s]+$/, "")}…`;
+  return `${(space > max * MIN_KEPT_RATIO ? cut.slice(0, space) : cut).replace(/[,，·\s]+$/, "")}…`;
 }
